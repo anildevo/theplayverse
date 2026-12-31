@@ -3,7 +3,7 @@ services:
     name: theplayverse
     runtime: python
     buildCommand: "pip install -r requirements.txt"
-    startCommand: "python server_sqlite.py"
+    startCommand: "python server_render.py"
     plan: free
     envVars:
       - key: ADMIN_PASSWORD
@@ -12,7 +12,7 @@ services:
       - key: UPI_ID
         value: "theplayverse@upi"
       - key: DB_PATH
-        value: "/var/data/playverse.db"
+        value: "playverse.db"
     # Free tier gets 512MB RAM, shared CPU, 100GB bandwidth/month
     # Note: SQLite database on disk persists across restarts on Render free tier
 

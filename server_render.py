@@ -18,7 +18,23 @@ from urllib.parse import urlparse, parse_qs
 
 PORT = int(os.environ.get("PORT", 3000))
 PUBLIC_DIR = os.path.join(os.path.dirname(__file__), 'public')
-DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), 'playverse.db'))
+
+
+def resolve_db_path(preferred):
+    """Use the given path if its directory is writable, else fall back to a local file."""
+    directory = os.path.dirname(preferred) or "."
+    try:
+        os.makedirs(directory, exist_ok=True)
+        if os.access(directory, os.W_OK):
+            return preferred
+    except OSError:
+        pass
+    fallback = os.path.join(os.path.dirname(os.path.abspath(__file__)), "playverse.db")
+    print(f"DB_PATH {preferred} is not writable, falling back to {fallback}")
+    return fallback
+
+
+DB_PATH = resolve_db_path(os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), 'playverse.db')))
 
 UPI_CONFIG = {
     "merchant_upi_id": os.environ.get("UPI_ID", "theplayverse@upi"),
@@ -396,9 +412,14 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
 # ========================================
 # MAIN
 # ========================================
+class ReusableThreadingTCPServer(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
 if __name__ == "__main__":
     os.chdir(PUBLIC_DIR)
-    with socketserver.TCPServer(("0.0.0.0", PORT), PlayverseHandler) as httpd:
+    with ReusableThreadingTCPServer(("0.0.0.0", PORT), PlayverseHandler) as httpd:
         print(f"\n{'='*50}")
         print(f"  The Playverse Server (Render Compatible)")
         print(f"{'='*50}")
