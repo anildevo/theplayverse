@@ -63,6 +63,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Initialize tabs
   setupTabs();
+
+  // Poll for new bookings every 10 seconds (WebSocket is unavailable on single-port hosting)
+  setInterval(async () => {
+    if (!adminState.isAuthenticated) return;
+    try {
+      const response = await fetch(`/api/admin/bookings/${adminState.selectedDate}?password=playverse2024`);
+      const data = await response.json();
+      if (data.bookings) {
+        const changed = JSON.stringify(data.bookings) !== JSON.stringify(adminState.bookings);
+        if (changed) {
+          adminState.bookings = data.bookings;
+          adminState.games = data.games || adminState.games;
+          renderAdminDashboard();
+        }
+      }
+    } catch (e) { /* ignore polling errors */ }
+  }, 10000);
 });
 
 // ========================================
@@ -649,6 +666,8 @@ function setupAdminEventListeners() {
       adminElements.authForm.style.display = 'none';
       adminElements.dashboard.classList.add('active');
       showAdminNotification('Welcome to Admin Dashboard', 'success');
+      // Reload fresh data right after login
+      loadBookingsForDate(adminState.selectedDate);
     } else {
       showAdminNotification('Invalid password', 'error');
     }
