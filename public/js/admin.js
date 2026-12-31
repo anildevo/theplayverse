@@ -653,7 +653,7 @@ function sendWhatsAppNotification(bookingId) {
 // ========================================
 function setupAdminEventListeners() {
   // Login form
-  adminElements.loginForm.addEventListener('submit', (e) => {
+  adminElements.loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const password = adminElements.adminPassword.value;
 
