@@ -450,7 +450,10 @@ function renderAdminDashboard() {
           totalSlots++;
           if (booking.booked) {
             bookedSlots++;
-            totalRevenue += game.pricePerHour;
+            // Revenue = advance amount actually collected from customer
+            if (booking.paymentStatus === 'verified' || booking.paymentStatus === 'paid') {
+              totalRevenue += booking.advanceAmount || 0;
+            }
           }
         }
       });
@@ -499,6 +502,7 @@ function renderAdminDashboard() {
                   </button>
                   <span class="admin-slot-info">
                     ${booking.customerName} • ${booking.customerPhone} • ID: ${booking.bookingId}
+                    <br><span style="color: var(--accent-primary);">Paid: ₹${booking.advanceAmount || 0} / ₹${booking.fullAmount || game.pricePerHour} (Advance)</span>
                     ${booking.paymentStatus ? `<br><span class="payment-badge ${booking.paymentStatus}">${booking.paymentStatus.toUpperCase()}</span>` : ''}
                     ${booking.paymentStatus === 'paid' && !booking.paymentVerifiedAt ? `
                       <br>
