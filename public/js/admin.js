@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setInterval(async () => {
     if (!adminState.isAuthenticated) return;
     try {
-      const response = await fetch(`/api/admin/bookings/${adminState.selectedDate}?password=playverse2024`);
+      const response = await fetch(`/api/admin/bookings/${adminState.selectedDate}${adminState.password}`);
       const data = await response.json();
       if (data.bookings) {
         const changed = JSON.stringify(data.bookings) !== JSON.stringify(adminState.bookings);
@@ -131,7 +131,7 @@ async function loadBookingsForDate(date) {
   adminElements.selectedDateDisplay.textContent = formatDate(date);
 
   try {
-    const response = await fetch(`/api/admin/bookings/${date}?password=playverse2024`);
+    const response = await fetch(`/api/admin/bookings/${date}${adminState.password}`);
     const data = await response.json();
 
     if (data.bookings) {
@@ -165,7 +165,7 @@ function setupAdminSocket() {
       console.log('Admin connected to WebSocket server (native)');
       adminState.wsConnected = true;
       // Send auth for admin
-      adminState.socket.send(JSON.stringify({ type: 'joinAdmin', password: 'playverse2024' }));
+      adminState.socket.send(JSON.stringify({ type: 'joinAdmin', password: adminState.password }));
     };
 
     adminState.socket.onmessage = (event) => {
@@ -373,7 +373,7 @@ async function saveGame(e) {
     const response = await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: 'playverse2024', game: gameData })
+      body: JSON.stringify({ password: adminState.password, game: gameData })
     });
 
     const result = await response.json();
@@ -418,7 +418,7 @@ async function deleteGame() {
     const response = await fetch(`/api/admin/games/${gameToDelete}`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: 'playverse2024' })
+      body: JSON.stringify({ password: adminState.password })
     });
 
     const result = await response.json();
@@ -546,7 +546,7 @@ async function cancelBooking(gameId, date, slotId) {
     const response = await fetch(`/api/bookings/${gameId}/${date}/${slotId}`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: 'playverse2024' })
+      body: JSON.stringify({ password: adminState.password })
     });
 
     const result = await response.json();
@@ -574,7 +574,7 @@ window.verifyPayment = async function(bookingId, action) {
     const response = await fetch('/api/admin/payment/verify', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: 'playverse2024', bookingId, action })
+      body: JSON.stringify({ password: adminState.password, bookingId, action })
     });
     const result = await response.json();
 
@@ -657,15 +657,26 @@ function setupAdminEventListeners() {
     e.preventDefault();
     const password = adminElements.adminPassword.value;
 
-    if (password === 'playverse2024') {
-      adminState.isAuthenticated = true;
-      adminElements.authForm.style.display = 'none';
-      adminElements.dashboard.classList.add('active');
-      showAdminNotification('Welcome to Admin Dashboard', 'success');
-      // Reload fresh data right after login
-      loadBookingsForDate(adminState.selectedDate);
-    } else {
-      showAdminNotification('Invalid password', 'error');
+    // We verify the password by trying to fetch data
+    adminState.password = password;
+    try {
+      const response = await fetch(`/api/admin/bookings/${adminState.selectedDate}?password=${password}`);
+      const data = await response.json();
+
+      if (response.ok && data.bookings) {
+        adminState.isAuthenticated = true;
+        adminElements.authForm.style.display = 'none';
+        adminElements.dashboard.classList.add('active');
+        showAdminNotification('Welcome to Admin Dashboard', 'success');
+
+        adminState.bookings = data.bookings;
+        adminState.games = data.games || adminState.games;
+        renderAdminDashboard();
+      } else {
+        showAdminNotification('Invalid password or connection error', 'error');
+      }
+    } catch (e) {
+      showAdminNotification('Failed to verify password', 'error');
     }
   });
 
