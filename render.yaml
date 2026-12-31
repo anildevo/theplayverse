@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: theplayverse
+    runtime: python
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python server_sqlite.py"
+    plan: free
+    envVars:
+      - key: ADMIN_PASSWORD
+        value: "playverse2024"
+        # Optional: generateValue: true
+      - key: UPI_ID
+        value: "theplayverse@upi"
+      - key: DB_PATH
+        value: "/var/data/playverse.db"
+    # Free tier gets 512MB RAM, shared CPU, 100GB bandwidth/month
+    # Note: SQLite database on disk persists across restarts on Render free tier
+
+  # Optional: If you want a separate websocket server (needs paid plan for persistent connections)
+  # - type: web
+  #   name: theplayverse-ws
+  #   runtime: python
+  #   buildCommand: "pip install -r requirements.txt"
+  #   startCommand: "python -c \"import asyncio, websockets; asyncio.run(websockets.serve(lambda ws, _: asyncio.Future(), '0.0.0.0', 3001))\""
+  #   plan: free

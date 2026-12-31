@@ -1,0 +1,2447 @@
+{
+  "ps5-1": {
+    "2026-12-31": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": true,
+        "bookingId": "E8353770",
+        "customerName": "fg",
+        "customerPhone": "9642525021",
+        "bookedAt": "2026-12-31T20:50:08.670151",
+        "fullAmount": 150,
+        "advanceAmount": 30,
+        "paymentStatus": "pending",
+        "upiQrString": "upi://pay?pa=theplayverse@upi&pn=The Playverse Gaming Zone&am=30&cu=INR&tn=Playverse-E8353770-ps5-1-2026-12-31-slot-13&tr=E8353770",
+        "paymentVerifiedAt": null,
+        "paymentVerifiedBy": null
+      },
+      "slot-14": {
+        "booked": true,
+        "bookingId": "DFD5E406",
+        "customerName": "Test User",
+        "customerPhone": "9876543210",
+        "bookedAt": "2026-12-31T20:45:16.680097",
+        "fullAmount": 150,
+        "advanceAmount": 30,
+        "paymentStatus": "verified",
+        "upiQrString": "upi://pay?pa=theplayverse@upi&pn=The Playverse Gaming Zone&am=30&cu=INR&tn=Playverse-DFD5E406-ps5-1-2026-12-31-slot-14&tr=DFD5E406",
+        "paymentVerifiedAt": "2026-12-31T20:45:53.056705",
+        "paymentVerifiedBy": "admin",
+        "paymentConfirmedAt": "2026-12-31T20:45:24.807145"
+      },
+      "slot-15": {
+        "booked": false,
+        "bookingId": "93464AF0",
+        "customerName": "Test User 2",
+        "customerPhone": "9876543211",
+        "bookedAt": "2026-12-31T20:45:31.291869",
+        "fullAmount": 150,
+        "advanceAmount": 30,
+        "paymentStatus": "failed",
+        "upiQrString": "upi://pay?pa=theplayverse@upi&pn=The Playverse Gaming Zone&am=30&cu=INR&tn=Playverse-93464AF0-ps5-1-2026-12-31-slot-15&tr=93464AF0",
+        "paymentVerifiedAt": null,
+        "paymentVerifiedBy": null,
+        "paymentConfirmedAt": "2026-12-31T20:45:34.508328",
+        "paymentRejectedAt": "2026-12-31T20:45:41.858206"
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-01": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-02": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-03": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-04": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-05": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-06": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    }
+  },
+  "ps5-2": {
+    "2026-12-31": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-01": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-02": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-03": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-04": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-05": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-06": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    }
+  },
+  "xbox-1": {
+    "2026-12-31": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-01": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-02": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-03": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-04": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-05": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-06": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    }
+  },
+  "xbox-2": {
+    "2026-12-31": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-01": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-02": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-03": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-04": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-05": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-06": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    }
+  },
+  "pc-1": {
+    "2026-12-31": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-01": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-02": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-03": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-04": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-05": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-06": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    }
+  },
+  "pc-2": {
+    "2026-12-31": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-01": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-02": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-03": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-04": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-05": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-06": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    }
+  },
+  "vr-1": {
+    "2026-12-31": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-01": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-02": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-03": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-04": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-05": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-06": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    }
+  },
+  "racing-1": {
+    "2026-12-31": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-01": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-02": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-03": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-04": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-05": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-06": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    }
+  },
+  "test-game": {
+    "2026-12-31": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-01": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-02": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-03": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-04": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-05": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    },
+    "2027-01-06": {
+      "slot-10": {
+        "booked": false
+      },
+      "slot-11": {
+        "booked": false
+      },
+      "slot-12": {
+        "booked": false
+      },
+      "slot-13": {
+        "booked": false
+      },
+      "slot-14": {
+        "booked": false
+      },
+      "slot-15": {
+        "booked": false
+      },
+      "slot-16": {
+        "booked": false
+      },
+      "slot-17": {
+        "booked": false
+      },
+      "slot-18": {
+        "booked": false
+      },
+      "slot-19": {
+        "booked": false
+      },
+      "slot-20": {
+        "booked": false
+      },
+      "slot-21": {
+        "booked": false
+      }
+    }
+  }
+}

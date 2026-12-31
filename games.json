@@ -1,0 +1,136 @@
+[
+  {
+    "id": "ps5-1",
+    "name": "PlayStation 5",
+    "category": "Console",
+    "description": "Latest PS5 with DualSense controller. 4K gaming, ray tracing, ultra-fast SSD.",
+    "image": "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop",
+    "slots": 4,
+    "pricePerHour": 150,
+    "features": [
+      "4K Gaming",
+      "Ray Tracing",
+      "DualSense Controller",
+      "PS Plus Games"
+    ]
+  },
+  {
+    "id": "ps5-2",
+    "name": "PlayStation 5 Digital",
+    "category": "Console",
+    "description": "PS5 Digital Edition - all digital games library.",
+    "image": "https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop",
+    "slots": 3,
+    "pricePerHour": 120,
+    "features": [
+      "4K Gaming",
+      "Digital Library",
+      "DualSense Controller"
+    ]
+  },
+  {
+    "id": "xbox-1",
+    "name": "Xbox Series X",
+    "category": "Console",
+    "description": "Most powerful Xbox ever. 12 teraflops, 4K@120fps, Game Pass Ultimate.",
+    "image": "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?w=400&h=300&fit=crop",
+    "slots": 3,
+    "pricePerHour": 150,
+    "features": [
+      "4K@120fps",
+      "Game Pass Ultimate",
+      "Quick Resume",
+      "Backward Compatibility"
+    ]
+  },
+  {
+    "id": "xbox-2",
+    "name": "Xbox Series S",
+    "category": "Console",
+    "description": "Next-gen performance in the smallest Xbox ever.",
+    "image": "https://images.unsplash.com/photo-1621259182978-fbf93132d53d?w=400&h=300&fit=crop",
+    "slots": 4,
+    "pricePerHour": 100,
+    "features": [
+      "1440p@120fps",
+      "Game Pass",
+      "Compact Design",
+      "Digital Only"
+    ]
+  },
+  {
+    "id": "pc-1",
+    "name": "Gaming PC - RTX 4080",
+    "category": "PC",
+    "description": "High-end gaming PC with RTX 4080, i7-13700K, 32GB RAM.",
+    "image": "https://images.unsplash.com/photo-1587202372775-e229f172b9d6?w=400&h=300&fit=crop",
+    "slots": 2,
+    "pricePerHour": 200,
+    "features": [
+      "RTX 4080",
+      "i7-13700K",
+      "32GB DDR5",
+      "1TB NVMe",
+      "4K Ultra"
+    ]
+  },
+  {
+    "id": "pc-2",
+    "name": "Gaming PC - RTX 4070",
+    "category": "PC",
+    "description": "Mid-range beast with RTX 4070, i5-13600K, 16GB RAM.",
+    "image": "https://images.unsplash.com/photo-1587202372775-e229f172b9d6?w=400&h=300&fit=crop",
+    "slots": 3,
+    "pricePerHour": 150,
+    "features": [
+      "RTX 4070",
+      "i5-13600K",
+      "16GB DDR5",
+      "512GB NVMe",
+      "1440p Ultra"
+    ]
+  },
+  {
+    "id": "vr-1",
+    "name": "Meta Quest 3 VR",
+    "category": "VR",
+    "description": "Mixed reality headset with full color passthrough.",
+    "image": "https://images.unsplash.com/photo-1635093841227-651517397e8d?w=400&h=300&fit=crop",
+    "slots": 2,
+    "pricePerHour": 180,
+    "features": [
+      "Mixed Reality",
+      "Full Color Passthrough",
+      "Touch Plus Controllers",
+      "Wireless"
+    ]
+  },
+  {
+    "id": "racing-1",
+    "name": "Sim Racing Rig",
+    "category": "Sim Racing",
+    "description": "Professional sim racing setup with force feedback wheel.",
+    "image": "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=400&h=300&fit=crop",
+    "slots": 1,
+    "pricePerHour": 250,
+    "features": [
+      "Direct Drive Wheel",
+      "Load Cell Pedals",
+      "Triple Monitor",
+      "Motion Platform"
+    ]
+  },
+  {
+    "id": "test-game",
+    "name": "Test Game",
+    "category": "Console",
+    "description": "Test description",
+    "image": "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400&h=300&fit=crop",
+    "slots": 1,
+    "pricePerHour": 50,
+    "features": [
+      "Feature 1",
+      "Feature 2"
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "name": "theplayverse",
+  "version": "1.0.0",
+  "description": "The Playverse Gaming Zone - Slot Booking Website with SQLite",
+  "main": "server_sqlite.js",
+  "scripts": {
+    "start": "node server_sqlite.js",
+    "dev": "node server_sqlite.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "cors": "^2.8.5",
+    "uuid": "^9.0.0",
+    "sqlite3": "^5.1.6"
+  }
+}

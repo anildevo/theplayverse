@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Playverse - Admin Panel</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/" class="logo">
+        <span class="logo-icon">🎮</span>
+        <span class="logo-text">The Playverse</span>
+      </a>
+      <span style="color: var(--accent-secondary); font-family: var(--font-display); font-weight: 700;">Admin Panel</span>
+    </div>
+  </nav>
+
+  <main class="admin-page">
+    <header class="admin-header">
+      <h1>Admin <span class="gradient-text">Dashboard</span></h1>
+      <p>Manage bookings and monitor gaming zone activity</p>
+    </header>
+
+    <!-- Auth Form -->
+    <div class="admin-auth" id="authForm">
+      <h2>Admin Login</h2>
+      <form class="auth-form" id="loginForm">
+        <div class="form-group">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" name="password" placeholder="Enter admin password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Access Dashboard</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem; color: var(--fg-muted); font-size: 0.875rem;">
+        Default: <code style="background: var(--bg-tertiary); padding: 0.25rem 0.5rem; border-radius: 4px;">playverse2024</code>
+      </p>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="admin-dashboard" id="dashboard">
+      <!-- Tab Navigation -->
+      <div class="admin-tabs">
+        <button class="admin-tab-btn active" data-tab="bookings">📅 Bookings</button>
+        <button class="admin-tab-btn" data-tab="games">🎮 Games Catalog</button>
+      </div>
+
+      <!-- Bookings Tab -->
+      <div class="admin-tab-content active" id="tabBookings">
+        <div class="admin-toolbar">
+          <h2>Bookings for <span id="selectedDateDisplay"></span></h2>
+          <div class="date-picker">
+            <label for="adminDate">Date:</label>
+            <input type="date" id="adminDate" name="date">
+          </div>
+        </div>
+
+        <div class="admin-stats">
+          <div class="stat-card total">
+            <div class="stat-number" id="statTotal">0</div>
+            <div class="stat-label">Total Slots</div>
+          </div>
+          <div class="stat-card booked">
+            <div class="stat-number" id="statBooked">0</div>
+            <div class="stat-label">Booked</div>
+          </div>
+          <div class="stat-card available">
+            <div class="stat-number" id="statAvailable">0</div>
+            <div class="stat-label">Available</div>
+          </div>
+          <div class="stat-card revenue">
+            <div class="stat-number" id="statRevenue">₹0</div>
+            <div class="stat-label">Revenue</div>
+          </div>
+        </div>
+
+        <div class="admin-games" id="adminGames">
+          <!-- Game cards will be loaded here -->
+        </div>
+      </div>
+
+      <!-- Games Management Tab -->
+      <div class="admin-tab-content" id="tabGames">
+        <div class="admin-toolbar">
+          <h2>Games Catalog</h2>
+          <button class="btn btn-primary" id="addGameBtn">+ Add Game</button>
+        </div>
+
+        <div class="admin-games-list" id="adminGamesList">
+          <!-- Games list will be loaded here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Add/Edit Game Modal -->
+    <div class="modal" id="gameModal">
+      <div class="modal-content" style="max-width: 600px;">
+        <div class="modal-icon info">🎮</div>
+        <h2 id="gameModalTitle">Add New Game</h2>
+        <form id="gameForm">
+          <input type="hidden" id="gameId" name="id">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gameName">Game Name *</label>
+              <input type="text" id="gameName" name="name" required placeholder="e.g., PlayStation 5">
+            </div>
+            <div class="form-group">
+              <label for="gameCategory">Category *</label>
+              <select id="gameCategory" name="category" required>
+                <option value="Console">Console</option>
+                <option value="PC">PC</option>
+                <option value="VR">VR</option>
+                <option value="Sim Racing">Sim Racing</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="gameDescription">Description</label>
+            <textarea id="gameDescription" name="description" rows="3" placeholder="Describe the gaming station..."></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gameImage">Image URL</label>
+              <input type="url" id="gameImage" name="image" placeholder="https://...">
+            </div>
+            <div class="form-group">
+              <label for="gameSlots">Number of Slots *</label>
+              <input type="number" id="gameSlots" name="slots" min="1" max="10" value="1" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gamePrice">Price per Hour (₹) *</label>
+              <input type="number" id="gamePrice" name="pricePerHour" min="50" max="1000" value="100" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="gameFeatures">Features (comma-separated)</label>
+            <input type="text" id="gameFeatures" name="features" placeholder="4K Gaming, Ray Tracing, DualSense Controller">
+            <small style="color: var(--fg-muted);">Enter features separated by commas</small>
+          </div>
+          <div class="form-navigation">
+            <button type="button" class="btn btn-secondary" id="cancelGameForm">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveGameBtn">Save Game</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteGameModal">
+      <div class="modal-content">
+        <div class="modal-icon warning">⚠</div>
+        <h2>Delete Game</h2>
+        <p>Are you sure you want to delete <strong id="deleteGameName"></strong>? This action cannot be undone and will remove all associated bookings.</p>
+        <div class="form-navigation">
+          <button type="button" class="btn btn-secondary" id="cancelDeleteGame">Cancel</button>
+          <button type="button" class="btn btn-primary" style="background: var(--gradient-secondary);" id="confirmDeleteGame">Delete</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Socket.io loaded conditionally - only needed for Node.js server -->
+  <script>
+    // Try to load Socket.io for Node.js server, fallback to native WebSocket in admin.js
+    if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      const script = document.createElement('script');
+      script.src = '/socket.io/socket.io.js';
+      script.onload = () => console.log('Socket.io loaded');
+      script.onerror = () => console.log('Socket.io not available, using native WebSocket');
+      document.head.appendChild(script);
+    }
+  </script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
