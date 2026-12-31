@@ -639,7 +639,62 @@ function showPaymentPendingModal(bookingId) {
       document.getElementById('pendingModal').classList.remove('show');
     });
   }
+  const statusEl = document.querySelector('#pendingModal .payment-status');
+  const statusTitle = statusEl ? statusEl.querySelector('strong') : null;
+  const statusDesc = statusEl ? statusEl.querySelector('p') : null;
+  if (statusEl) statusEl.className = 'payment-status pending';
+  if (statusTitle) statusTitle.textContent = 'Status: Pending Verification';
+  if (statusDesc) statusDesc.textContent = "Admin will verify your payment shortly. You'll receive a confirmation once verified.";
+
   document.getElementById('pendingModal').classList.add('show');
+
+  if (window._paymentPoll) clearInterval(window._paymentPoll);
+  window._paymentPoll = setInterval(async () => {
+    try {
+      const res = await fetch(`/api/booking/status/${bookingId}`);
+      const data = await res.json();
+      if (data.status === 'verified') {
+        clearInterval(window._paymentPoll);
+        window._paymentPoll = null;
+        document.getElementById('pendingModal').classList.remove('show');
+        showSuccessPopup(bookingId);
+      } else if (data.status === 'failed') {
+        clearInterval(window._paymentPoll);
+        window._paymentPoll = null;
+        document.getElementById('pendingModal').classList.remove('show');
+        showNotification('Your payment was rejected by admin. Slot released.', 'error');
+        resetBookingForm();
+      }
+    } catch (e) { /* keep polling */ }
+  }, 4000);
+}
+
+function showSuccessPopup(bookingId) {
+  const existing = document.getElementById('successPopup');
+  if (existing) existing.remove();
+
+  const popup = document.createElement('div');
+  popup.id = 'successPopup';
+  popup.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.75);z-index:9999;padding:20px;backdrop-filter:blur(4px);';
+  popup.innerHTML = `
+    <div style="background:#1a1a2e;border:1px solid rgba(0,255,200,.4);border-radius:20px;padding:40px 32px;max-width:420px;text-align:center;box-shadow:0 0 60px rgba(0,255,200,.15);animation:fadeIn .4s ease;">
+      <div style="width:80px;height:80px;margin:0 auto 20px;border-radius:50%;background:linear-gradient(135deg,#00ffc8,#00a3ff);display:flex;align-items:center;justify-content:center;font-size:44px;color:#0f0f1a;font-weight:bold;box-shadow:0 0 30px rgba(0,255,200,.5);">✓</div>
+      <h2 style="color:#00ffc8;margin:0 0 12px;font-size:1.8rem;font-family:Orbitron,sans-serif;">Thank You!</h2>
+      <p style="color:#fff;font-size:1.15rem;margin:0 0 12px;font-weight:600;">Your slot is booked successfully!</p>
+      <p style="color:#9aa;margin:0 0 8px;">Payment verified by admin.</p>
+      <div style="background:rgba(0,255,200,.1);border:1px dashed rgba(0,255,200,.4);border-radius:12px;padding:12px;margin:16px 0;">
+        <span style="color:#9aa;font-size:.8rem;display:block;">BOOKING ID</span>
+        <span style="color:#00ffc8;font-size:1.4rem;font-weight:700;letter-spacing:2px;font-family:Orbitron,sans-serif;">${bookingId}</span>
+      </div>
+      <p style="color:#9aa;font-size:.85rem;margin:0 0 20px;">Please arrive 10 minutes before your slot and show this Booking ID at the counter.</p>
+      <button id="successPopupBtn" style="background:linear-gradient(135deg,#00ffc8,#00a3ff);border:none;border-radius:12px;padding:14px 40px;font-size:1rem;font-weight:700;color:#0f0f1a;cursor:pointer;font-family:inherit;">Awesome!</button>
+    </div>
+  `;
+  document.body.appendChild(popup);
+  document.getElementById('successPopupBtn').addEventListener('click', () => {
+    popup.remove();
+    resetBookingForm();
+  });
 }
 
 function showErrorModal(message) {

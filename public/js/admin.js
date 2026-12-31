@@ -64,23 +64,87 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Initialize tabs
   setupTabs();
 
-  // Poll for new bookings every 10 seconds (WebSocket is unavailable on single-port hosting)
+  // Poll for new bookings / payment updates every 5 seconds
   setInterval(async () => {
     if (!adminState.isAuthenticated) return;
     try {
       const response = await fetch(`/api/admin/bookings/${adminState.selectedDate}?password=${adminState.password || 'playverse2024'}`);
       const data = await response.json();
       if (data.bookings) {
-        const changed = JSON.stringify(data.bookings) !== JSON.stringify(adminState.bookings);
-        if (changed) {
+        const prev = adminState.bookings || {};
+        const changed = JSON.stringify(data.bookings) !== JSON.stringify(prev);
+
+        if (changed && adminState.isAuthenticated) {
+          // Detect new bookings and payment-submitted events
+          Object.keys(data.bookings).forEach(gameId => {
+            const newGame = data.bookings[gameId] || {};
+            const prevGame = prev[gameId] || {};
+            Object.keys(newGame).forEach(slotId => {
+              const nb = newGame[slotId];
+              const pb = prevGame[slotId];
+              if (!pb && nb.booked) {
+                showAdminPopup(`🎮 New Booking!`, `${nb.customerName} booked a slot.`, 'info');
+              } else if (pb && nb.paymentStatus === 'paid' && pb.paymentStatus !== 'paid') {
+                showAdminPopup(`💰 Payment Submitted!`, `${nb.customerName} paid ₹${nb.advanceAmount || 0}. Please verify.`, 'warning');
+              }
+            });
+          });
+
           adminState.bookings = data.bookings;
           adminState.games = data.games || adminState.games;
           renderAdminDashboard();
         }
       }
     } catch (e) { /* ignore polling errors */ }
-  }, 10000);
+  }, 5000);
 });
+
+// Admin attention popup (booking / payment notification)
+function showAdminPopup(title, message, type = 'info') {
+  // Avoid duplicate popups for the same message within 10s
+  window._adminPopups = window._adminPopups || {};
+  const now = Date.now();
+  const key = title + '|' + message;
+  if (window._adminPopups[key] && now - window._adminPopups[key] < 10000) return;
+  window._adminPopups[key] = now;
+
+  const colors = {
+    info: '#00a3ff',
+    success: '#00ffc8',
+    warning: '#ffb020',
+    error: '#ff4d6d'
+  };
+  const icons = { info: 'ℹ', success: '✓', warning: '💰', error: '✕' };
+  const color = colors[type] || colors.info;
+
+  const popup = document.createElement('div');
+  popup.style.cssText = `position:fixed;top:24px;right:24px;max-width:340px;background:#1a1a2e;border-left:5px solid ${color};border-radius:14px;padding:16px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:10000;animation:slideIn .3s ease;`;
+  popup.innerHTML = `
+    <div style="display:flex;gap:12px;align-items:flex-start;">
+      <div style="width:38px;height:38px;border-radius:50%;background:${color};color:#0f0f1a;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;flex-shrink:0;">${icons[type] || 'ℹ'}</div>
+      <div style="flex:1;">
+        <div style="color:${color};font-weight:700;font-size:1rem;margin-bottom:4px;">${title}</div>
+        <div style="color:#ddd;font-size:.9rem;line-height:1.4;">${message}</div>
+      </div>
+      <button style="background:none;border:none;color:#888;font-size:1.3rem;cursor:pointer;line-height:1;padding:0;">&times;</button>
+    </div>
+  `;
+  popup.querySelector('button').addEventListener('click', () => popup.remove());
+  document.body.appendChild(popup);
+
+  // Play a subtle sound (if allowed)
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = type === 'warning' ? 880 : 660;
+    g.gain.setValueAtTime(0.12, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    o.start(); o.stop(ctx.currentTime + 0.35);
+  } catch(e) {}
+
+  setTimeout(() => { popup.style.opacity = '0'; popup.style.transition = 'opacity .4s'; setTimeout(() => popup.remove(), 400); }, 8000);
+}
 
 // ========================================
 // TABS

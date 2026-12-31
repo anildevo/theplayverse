@@ -191,8 +191,13 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
                 if bookings: all_bookings[game['id']] = bookings
             self.send_json({"date": date, "games": self.get_all_games(), "bookings": all_bookings})
             return
-        if path == "/health":
-            self.send_json({"status": "ok", "timestamp": datetime.now().isoformat()})
+        if path.startswith("/api/booking/status/"):
+            booking_id = path.split("/")[-1]
+            booking = self.get_booking_by_id(booking_id)
+            if booking:
+                self.send_json({"success": True, "status": booking.get("payment_status"), "booking": booking})
+            else:
+                self.send_json({"error": "Booking not found"}, status=404)
             return
 
         # SPA fallback
