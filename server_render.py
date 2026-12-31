@@ -350,8 +350,9 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
     def get_time_slots(self):
         conn = get_db_connection(); cursor = conn.cursor()
         cursor.execute("SELECT * FROM time_slots ORDER BY start_time")
-        slots = [dict(row) for row in cursor.fetchall()]
-        conn.close(); return slots
+        rows = cursor.fetchall()
+        conn.close()
+        return [{"id": r["id"], "start": r["start_time"], "end": r["end_time"], "label": r["label"]} for r in rows]
 
     def get_bookings(self, game_id, date):
         conn = get_db_connection(); cursor = conn.cursor()
