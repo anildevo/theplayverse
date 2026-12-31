@@ -305,8 +305,8 @@ async function loadAndRenderSlots() {
 
     return `
       <button class="${classes}" data-slot-id="${slot.id}" ${isBooked && !isSelected ? 'disabled' : ''}>
-        ${slot.start}
-        <span class="slot-label">${slot.end}</span>
+        ${slot.start || slot.start_time || slot.label || ''}
+        <span class="slot-label">${slot.end || slot.end_time || ''}</span>
       </button>
     `;
   }).join('');
