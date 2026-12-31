@@ -459,22 +459,18 @@ function renderAdminDashboard() {
   let totalRevenue = 0;
 
   games.forEach(game => {
-    const gameBookings = bookings[game.id];
-    if (gameBookings) {
-      timeSlots.forEach(slot => {
-        const booking = gameBookings[slot.id];
-        if (booking) {
-          totalSlots++;
-          if (booking.booked) {
-            bookedSlots++;
-            // Revenue = advance amount actually collected from customer
-            if (booking.paymentStatus === 'verified' || booking.paymentStatus === 'paid') {
-              totalRevenue += booking.advanceAmount || 0;
-            }
-          }
+    const gameBookings = bookings[game.id] || {};
+    timeSlots.forEach(slot => {
+      totalSlots++;
+      const booking = gameBookings[slot.id];
+      if (booking && booking.booked) {
+        bookedSlots++;
+        // Revenue = advance amount actually collected from customer
+        if (booking.paymentStatus === 'verified' || booking.paymentStatus === 'paid') {
+          totalRevenue += booking.advanceAmount || 0;
         }
-      });
-    }
+      }
+    });
   });
 
   adminElements.statTotal.textContent = totalSlots;
@@ -488,7 +484,7 @@ function renderAdminDashboard() {
     const gameSlots = timeSlots.map(slot => {
       const booking = gameBookings[slot.id] || { booked: false };
       return { slot, booking };
-    }).filter(({ booking }) => booking); // Only show slots that exist
+    }); // Removed .filter(({ booking }) => booking) - show all slots!
 
     if (gameSlots.length === 0) {
       return `
