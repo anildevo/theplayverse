@@ -37,7 +37,7 @@ def resolve_db_path(preferred):
 DB_PATH = resolve_db_path(os.environ.get("DB_PATH", os.path.join(os.path.dirname(__file__), 'playverse.db')))
 
 UPI_CONFIG = {
-    "merchant_upi_id": os.environ.get("UPI_ID", "theplayverse@upi"),
+    "merchant_upi_id": os.environ.get("UPI_ID", "9642525021-2@ybl"),
     "merchant_name": "The Playverse Gaming Zone",
     "advance_percentage": 20,
     "currency": "INR"

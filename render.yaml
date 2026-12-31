@@ -10,7 +10,7 @@ services:
         value: "playverse2024"
         # Optional: generateValue: true
       - key: UPI_ID
-        value: "theplayverse@upi"
+        value: "9642525021-2@ybl"
       - key: DB_PATH
         value: "playverse.db"
     # Free tier gets 512MB RAM, shared CPU, 100GB bandwidth/month

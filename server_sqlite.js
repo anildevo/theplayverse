@@ -19,7 +19,7 @@ app.use(express.static(path.join(__dirname, '../public')));
 const PORT = process.env.PORT || 3000;
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'playverse.db');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'playverse2024';
-const UPI_ID = process.env.UPI_ID || 'theplayverse@upi';
+const UPI_ID = process.env.UPI_ID || '9642525021-2@ybl';
 const UPI_CONFIG = {
   merchant_upi_id: UPI_ID,
   merchant_name: "The Playverse Gaming Zone",

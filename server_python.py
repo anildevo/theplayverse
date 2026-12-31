@@ -34,7 +34,7 @@ BOOKINGS_FILE = os.path.join(os.path.dirname(__file__), 'bookings.json')
 
 # UPI Payment Configuration
 UPI_CONFIG = {
-    "merchant_upi_id": "theplayverse@upi",  # Replace with actual UPI ID
+    "merchant_upi_id": "9642525021-2@ybl",  # Replace with actual UPI ID
     "merchant_name": "The Playverse Gaming Zone",
     "advance_percentage": 20,  # 20% advance
     "currency": "INR"

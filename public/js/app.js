@@ -555,7 +555,7 @@ function updatePaymentModal(paymentData, game, slot, qrUrl) {
 
 function getUpiId() {
   // Default UPI ID - should match server config
-  return 'theplayverse@upi';
+  return '9642525021-2@ybl';
 }
 
 async function confirmPayment(bookingId) {
