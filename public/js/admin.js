@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setInterval(async () => {
     if (!adminState.isAuthenticated) return;
     try {
-      const response = await fetch(`/api/admin/bookings/${adminState.selectedDate}${adminState.password}`);
+      const response = await fetch(`/api/admin/bookings/${adminState.selectedDate}?password=${adminState.password || 'playverse2024'}`);
       const data = await response.json();
       if (data.bookings) {
         const changed = JSON.stringify(data.bookings) !== JSON.stringify(adminState.bookings);
@@ -119,7 +119,10 @@ async function loadAdminData() {
     adminState.games = await gamesRes.json();
     adminState.timeSlots = await slotsRes.json();
 
-    await loadBookingsForDate(adminState.selectedDate);
+    // Don't load bookings until authenticated
+    if (adminState.isAuthenticated) {
+      await loadBookingsForDate(adminState.selectedDate);
+    }
   } catch (error) {
     console.error('Failed to load admin data:', error);
     showAdminNotification('Failed to load data', 'error');
@@ -131,7 +134,7 @@ async function loadBookingsForDate(date) {
   adminElements.selectedDateDisplay.textContent = formatDate(date);
 
   try {
-    const response = await fetch(`/api/admin/bookings/${date}${adminState.password}`);
+    const response = await fetch(`/api/admin/bookings/${date}?password=${adminState.password || 'playverse2024'}`);
     const data = await response.json();
 
     if (data.bookings) {
@@ -655,28 +658,35 @@ function setupAdminEventListeners() {
   // Login form
   adminElements.loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const password = adminElements.adminPassword.value;
+    const password = adminElements.adminPassword.value.trim();
+    if (!password) {
+      showAdminNotification('Please enter password', 'error');
+      return;
+    }
 
-    // We verify the password by trying to fetch data
-    adminState.password = password;
     try {
-      const response = await fetch(`/api/admin/bookings/${adminState.selectedDate}?password=${password}`);
-      const data = await response.json();
-
-      if (response.ok && data.bookings) {
-        adminState.isAuthenticated = true;
-        adminElements.authForm.style.display = 'none';
-        adminElements.dashboard.classList.add('active');
-        showAdminNotification('Welcome to Admin Dashboard', 'success');
-
-        adminState.bookings = data.bookings;
-        adminState.games = data.games || adminState.games;
-        renderAdminDashboard();
-      } else {
-        showAdminNotification('Invalid password or connection error', 'error');
+      const response = await fetch(`/api/admin/bookings/${adminState.selectedDate}?password=${encodeURIComponent(password)}`);
+      if (response.status === 401) {
+        showAdminNotification('Invalid password', 'error');
+        return;
       }
-    } catch (e) {
-      showAdminNotification('Failed to verify password', 'error');
+      const data = await response.json();
+      if (!response.ok || !data.bookings) {
+        showAdminNotification('Login failed. Please try again.', 'error');
+        return;
+      }
+
+      adminState.isAuthenticated = true;
+      adminState.password = password;
+      adminElements.authForm.style.display = 'none';
+      adminElements.dashboard.classList.add('active');
+      showAdminNotification('Welcome to Admin Dashboard', 'success');
+
+      adminState.bookings = data.bookings;
+      adminState.games = data.games || adminState.games;
+      renderAdminDashboard();
+    } catch (err) {
+      showAdminNotification('Network error. Please try again.', 'error');
     }
   });
 
