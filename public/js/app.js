@@ -572,9 +572,9 @@ async function confirmPayment(bookingId) {
     const result = await response.json();
 
     if (result.success) {
-      showNotification('Payment confirmation sent! Admin will verify shortly.', 'success');
+      showNotification('Payment successful! Your booking is confirmed.', 'success');
       document.getElementById('paymentModal').classList.remove('show');
-      // Show confirmation with payment pending status
+      // Show success confirmation
       showPaymentPendingModal(bookingId);
     } else {
       showNotification(result.error || 'Failed to confirm payment', 'error');
@@ -618,18 +618,18 @@ function showPaymentPendingModal(bookingId) {
     const modalHtml = `
       <div class="modal" id="pendingModal">
         <div class="modal-content">
-          <div class="modal-icon info">⏳</div>
-          <h2>Payment Submitted!</h2>
+          <div class="modal-icon success">✓</div>
+          <h2>Payment Successful!</h2>
           <p>Booking ID: <strong>${bookingId}</strong></p>
-          <p>Your 20% advance payment confirmation has been sent.</p>
-          <div class="payment-status pending">
-            <div class="status-icon">⏳</div>
+          <p>Your 20% advance payment has been received successfully.</p>
+          <div class="payment-status verified">
+            <div class="status-icon">✓</div>
             <div>
-              <strong>Status: Pending Verification</strong>
-              <p>Admin will verify your payment shortly. You'll receive a confirmation once verified.</p>
+              <strong>Payment Successful</strong>
+              <p>Your slot is booked. Admin will verify your payment shortly and your confirmation will appear here.</p>
             </div>
           </div>
-          <p class="payment-note">You can share this Booking ID at the counter once verified.</p>
+          <p class="payment-note">You can share this Booking ID at the counter.</p>
           <button class="btn btn-primary" id="closePendingModal">Done</button>
         </div>
       </div>
@@ -642,9 +642,9 @@ function showPaymentPendingModal(bookingId) {
   const statusEl = document.querySelector('#pendingModal .payment-status');
   const statusTitle = statusEl ? statusEl.querySelector('strong') : null;
   const statusDesc = statusEl ? statusEl.querySelector('p') : null;
-  if (statusEl) statusEl.className = 'payment-status pending';
-  if (statusTitle) statusTitle.textContent = 'Status: Pending Verification';
-  if (statusDesc) statusDesc.textContent = "Admin will verify your payment shortly. You'll receive a confirmation once verified.";
+  if (statusEl) statusEl.className = 'payment-status verified';
+  if (statusTitle) statusTitle.textContent = 'Payment Successful';
+  if (statusDesc) statusDesc.textContent = 'Your slot is booked. Admin will verify your payment shortly and your confirmation will appear here.';
 
   document.getElementById('pendingModal').classList.add('show');
 

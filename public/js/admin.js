@@ -532,10 +532,8 @@ function renderAdminDashboard() {
       const booking = gameBookings[slot.id];
       if (booking && booking.booked) {
         bookedSlots++;
-        // Revenue = advance amount actually collected from customer
-        if (booking.paymentStatus === 'verified' || booking.paymentStatus === 'paid') {
-          totalRevenue += booking.advanceAmount || 0;
-        }
+        // Revenue = total advance from all booked slots
+        totalRevenue += booking.advanceAmount || 0;
       }
     });
   });
@@ -705,14 +703,21 @@ function sendWhatsAppNotification(bookingId) {
 
   // Encode for URL
   const encodedMessage = encodeURIComponent(message);
-  const phoneNumber = '919876543210'; // Admin WhatsApp number - replace with actual
+  // Send to the customer's own phone number
+  let phoneNumber = (booking.customerPhone || '').replace(/\D/g, '');
+  if (phoneNumber.length === 10) phoneNumber = '91' + phoneNumber;
+
+  if (!phoneNumber) {
+    showAdminNotification('No phone number on this booking', 'error');
+    return;
+  }
 
   // Open WhatsApp Web
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
   window.open(whatsappUrl, '_blank');
 
   // Also show local notification
-  showAdminNotification('WhatsApp notification opened! Send to customer.', 'success');
+  showAdminNotification(`WhatsApp opened for ${booking.customerName}`, 'success');
 }
 
 // ========================================
