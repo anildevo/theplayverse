@@ -5,42 +5,42 @@
 
 :root {
   /* Color Palette - Gaming Theme */
-  --bg-primary: #0a0a0f;
-  --bg-secondary: #12121a;
-  --bg-tertiary: #1a1a2e;
-  --bg-card: #161622;
-  --bg-card-hover: #1e1e30;
+  --bg-primary: #050508;
+  --bg-secondary: #0a0a12;
+  --bg-tertiary: #10101a;
+  --bg-card: #0d0d16;
+  --bg-card-hover: #141424;
 
-  --fg-primary: #f0f0f5;
-  --fg-secondary: #b0b0c0;
-  --fg-muted: #707088;
+  --fg-primary: #ffffff;
+  --fg-secondary: #a0a0b0;
+  --fg-muted: #606075;
 
-  --accent-primary: #00d4aa;
-  --accent-primary-glow: #00d4aa40;
-  --accent-secondary: #ff6b35;
-  --accent-secondary-glow: #ff6b3540;
-  --accent-tertiary: #7c3aed;
+  --accent-primary: #00f2ff; /* Neon Blue */
+  --accent-primary-glow: rgba(0, 242, 255, 0.4);
+  --accent-secondary: #ff004c; /* Neon Red */
+  --accent-secondary-glow: rgba(255, 0, 76, 0.4);
+  --accent-tertiary: #00f2ff;
 
-  --green: #00d4aa;
-  --green-glow: #00d4aa60;
-  --red: #ff4757;
-  --red-glow: #ff475760;
-  --yellow: #ffa502;
-  --blue: #3742fa;
+  --green: #00f2ff;
+  --green-glow: rgba(0, 242, 255, 0.5);
+  --red: #ff004c;
+  --red-glow: rgba(255, 0, 76, 0.5);
+  --yellow: #ff004c;
+  --blue: #00f2ff;
 
-  --border-color: #2a2a3e;
-  --border-bright: #3a3a52;
+  --border-color: #1a1a2e;
+  --border-bright: #252540;
 
-  --gradient-primary: linear-gradient(135deg, #00d4aa 0%, #7c3aed 100%);
-  --gradient-secondary: linear-gradient(135deg, #ff6b35 0%, #ff4757 100%);
-  --gradient-bg: linear-gradient(180deg, #0a0a0f 0%, #1a1a2e 50%, #0a0a0f 100%);
-  --gradient-card: linear-gradient(145deg, #161622 0%, #1a1a2e 100%);
+  --gradient-primary: linear-gradient(135deg, #00f2ff 0%, #0066ff 100%);
+  --gradient-secondary: linear-gradient(135deg, #ff004c 0%, #ff4d00 100%);
+  --gradient-bg: linear-gradient(180deg, #050508 0%, #0a0a1a 50%, #050508 100%);
+  --gradient-card: linear-gradient(145deg, #0d0d16 0%, #10101a 100%);
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 32px rgba(0, 212, 170, 0.15);
-  --shadow-glow-red: 0 0 32px rgba(255, 71, 87, 0.15);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.8);
+  --shadow-glow: 0 0 20px rgba(0, 242, 255, 0.25);
+  --shadow-glow-red: 0 0 20px rgba(255, 0, 76, 0.25);
 
   --radius-sm: 8px;
   --radius-md: 12px;
