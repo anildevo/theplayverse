@@ -697,7 +697,7 @@ function sendWhatsAppNotification(bookingId) {
     `• Time: ${slot?.label || booking.slotId}\n` +
     `• Advance Paid: ₹${booking.advanceAmount}\n` +
     `• Remaining: ₹${(game?.pricePerHour || 0) - (booking.advanceAmount || 0)} (pay at counter)\n\n` +
-    `📍 *Location:* The Playverse, Hitech City, Hyderabad\n` +
+    `📍 *Location:* The Playverse, Whitefield, Bengaluru\n` +
     `🕐 *Timing:* Please arrive 10 mins before slot\n\n` +
     `Thank you for choosing The Playverse! 🎮`;
 
