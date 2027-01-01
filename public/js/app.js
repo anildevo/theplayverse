@@ -521,19 +521,16 @@ function createPaymentModal(paymentData, game, slot, qrUrl) {
         </div>
 
         <div class="payment-steps">
-          <p class="step"><strong>1.</strong> Open any UPI app (PhonePe, GPay, Paytm, BHIM, etc.)</p>
-          <p class="step"><strong>2.</strong> Scan the QR code above</p>
-          <p class="step"><strong>3.</strong> Verify amount: <strong>₹${paymentData.advanceAmount}</strong></p>
-          <p class="step"><strong>4.</strong> Complete payment</p>
-          <p class="step"><strong>5.</strong> Tap "I've Paid" below</p>
+          <p class="step"><strong>1.</strong> Scan & Pay <strong>₹${paymentData.advanceAmount}</strong> via UPI</p>
+          <p class="step"><strong>2.</strong> Tap "I've Paid" to send screenshot on WhatsApp</p>
         </div>
 
         <div class="form-navigation">
-          <button class="btn btn-secondary" id="cancelPayment">Cancel Booking</button>
-          <button class="btn btn-primary" id="confirmPaid">I've Paid ✓</button>
+          <button class="btn btn-secondary" id="cancelPayment">Cancel</button>
+          <button class="btn btn-primary" id="confirmPaid" style="background: linear-gradient(135deg, #25D366, #128C7E); color: white;">Send Payment on WhatsApp 💬</button>
         </div>
 
-        <p class="payment-note">Your slot will be confirmed once admin verifies the payment.</p>
+        <p class="payment-note">Clicking this opens WhatsApp to send your Booking ID (${paymentData.bookingId}) & screenshot to <strong>9032032329</strong> for instant confirmation.</p>
       </div>
     </div>
   `;
@@ -560,31 +557,52 @@ function getUpiId() {
 
 async function confirmPayment(bookingId) {
   const btn = document.getElementById('confirmPaid');
-  btn.disabled = true;
-  btn.textContent = 'Confirming...';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Opening WhatsApp...';
+  }
 
   try {
-    const response = await fetch('/api/payment/verify', {
+    // Notify server that payment was made
+    await fetch('/api/payment/verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ bookingId })
     });
-    const result = await response.json();
 
-    if (result.success) {
-      console.log('Payment result:', result);
-      showNotification('Payment sent! We are processing...', 'info');
-      document.getElementById('paymentModal').classList.remove('show');
-      // Show PENDING state modal
-      showPaymentPendingModal(bookingId);
-    } else {
-      showNotification(result.error || 'Failed to confirm payment', 'error');
-    }
+    document.getElementById('paymentModal').classList.remove('show');
+
+    // Get game & slot details for WhatsApp message
+    const game = state.games.find(g => g.id === state.selectedGame);
+    const slot = state.timeSlots.find(s => s.id === state.selectedSlot);
+
+    const message = `🎮 *The Playverse - Payment Confirmation*\n\n` +
+      `Hello! I have completed the 20% advance payment.\n\n` +
+      `📋 *My Booking Details:*\n` +
+      `• Booking ID: *${bookingId}*\n` +
+      `• Name: ${elements.customerName.value.trim()}\n` +
+      `• Phone: ${elements.customerPhone.value.trim()}\n` +
+      `• Game: ${game ? game.name : 'Gaming Station'}\n` +
+      `• Date: ${formatDate(state.selectedDate)}\n` +
+      `• Time: ${slot ? slot.label : ''}\n\n` +
+      `📸 *[ATTACH PAYMENT SCREENSHOT HERE]*\n\n` +
+      `Please confirm my booking!`;
+
+    const encoded = encodeURIComponent(message);
+    const whatsappUrl = `https://wa.me/919032032329?text=${encoded}`;
+
+    // Open WhatsApp
+    window.open(whatsappUrl, '_blank');
+
+    // Show success modal
+    showPaymentPendingModal(bookingId);
   } catch (error) {
-    showNotification('Network error', 'error');
+    showNotification('Failed to open WhatsApp. Please contact 9032032329 with your Booking ID: ' + bookingId, 'error');
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'I\'ve Paid ✓';
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Send Payment on WhatsApp 💬';
+    }
   }
 }
 
@@ -619,18 +637,18 @@ function showPaymentPendingModal(bookingId) {
     const modalHtml = `
       <div class="modal" id="pendingModal">
         <div class="modal-content">
-          <div class="modal-icon success">✓</div>
-          <h2>Payment Successful!</h2>
+          <div class="modal-icon success">💬</div>
+          <h2>Booking Sent!</h2>
           <p>Booking ID: <strong>${bookingId}</strong></p>
-          <p>Your 20% advance payment has been received successfully.</p>
+          <p>Your details have been sent to our admin on WhatsApp for verification.</p>
           <div class="payment-status verified">
             <div class="status-icon">✓</div>
             <div>
-              <strong>Payment Successful</strong>
-              <p>Your slot is booked. Admin will verify your payment shortly and your confirmation will appear here.</p>
+              <strong>WhatsApp Sent</strong>
+              <p>Once admin confirms your screenshot on WhatsApp, your booking will be officially verified here.</p>
             </div>
           </div>
-          <p class="payment-note">You can share this Booking ID at the counter.</p>
+          <p class="payment-note">You can close this window now or wait for live confirmation.</p>
           <button class="btn btn-primary" id="closePendingModal">Done</button>
         </div>
       </div>
@@ -640,12 +658,14 @@ function showPaymentPendingModal(bookingId) {
       document.getElementById('pendingModal').classList.remove('show');
     });
   }
-  const statusEl = document.querySelector('#pendingModal .payment-status');
-  const statusTitle = statusEl ? statusEl.querySelector('strong') : null;
-  const statusDesc = statusEl ? statusEl.querySelector('p') : null;
-  if (statusEl) statusEl.className = 'payment-status verified';
-  if (statusTitle) statusTitle.textContent = 'Payment Successful';
-  if (statusDesc) statusDesc.textContent = 'Your slot is booked. Admin will verify your payment shortly and your confirmation will appear here.';
+
+  // Update status if it already exists
+  const statusTitle = document.querySelector('#pendingModal h2');
+  const statusMsg = document.querySelector('#pendingModal .payment-status strong');
+  const statusText = document.querySelector('#pendingModal .payment-status p');
+  if (statusTitle) statusTitle.textContent = 'Booking Sent!';
+  if (statusMsg) statusMsg.textContent = 'WhatsApp Sent';
+  if (statusText) statusText.textContent = 'Once admin confirms your screenshot on WhatsApp, your booking will be officially verified here.';
 
   document.getElementById('pendingModal').classList.add('show');
 
