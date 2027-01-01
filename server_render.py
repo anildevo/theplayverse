@@ -96,11 +96,7 @@ def init_database():
 def seed_initial_data():
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT COUNT(*) as count FROM games")
-    if cursor.fetchone()['count'] > 0:
-        conn.close()
-        return
-    print("Seeding initial data...")
+
     games = [
         ('ps4-1', 'PlayStation 4 Pro', 'Console', 'Classic PS4 Pro with DualShock 4 controllers and top blockbuster titles.', 'https://images.unsplash.com/photo-1607853202273-797f1c22a38e?w=400&h=300&fit=crop', 3, 100, json.dumps(['4K HDR', 'DualShock 4', 'Top Hit Games'])),
         ('ps5-1', 'PlayStation 5', 'Console', 'Latest PS5 with DualSense controller. 4K gaming, ray tracing, ultra-fast SSD.', 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop', 4, 150, json.dumps(['4K Gaming', 'Ray Tracing', 'DualSense Controller', 'PS Plus Games'])),
@@ -110,14 +106,26 @@ def seed_initial_data():
         ('pc-1', 'Gaming PC - RTX 4080', 'PC', 'High-end gaming PC with RTX 4080, i7-13700K, 32GB RAM.', 'https://images.unsplash.com/photo-1587202372775-e229f172b9d6?w=400&h=300&fit=crop', 2, 200, json.dumps(['RTX 4080', 'i7-13700K', '32GB DDR5', '1TB NVMe', '4K Ultra']))
     ]
     for game in games:
-        cursor.execute("""INSERT OR REPLACE INTO games (id, name, category, description, image, slots, price_per_hour, features) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""", game)
+        cursor.execute("""
+            INSERT INTO games (id, name, category, description, image, slots, price_per_hour, features)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                name=excluded.name,
+                category=excluded.category,
+                description=excluded.description,
+                image=excluded.image,
+                slots=excluded.slots,
+                price_per_hour=excluded.price_per_hour,
+                features=excluded.features
+        """, game)
+
     for hour in range(10, 22):
         start = f"{hour:02d}:00"
         end = f"{hour + 1:02d}:00"
         cursor.execute("""INSERT OR REPLACE INTO time_slots (id, start_time, end_time, label) VALUES (?, ?, ?, ?)""", (f"slot-{hour}", start, end, f"{start} - {end}"))
     conn.commit()
     conn.close()
-    print("Initial data seeded!")
+    print("Initial data seeded/updated!")
 
 init_database()
 seed_initial_data()
