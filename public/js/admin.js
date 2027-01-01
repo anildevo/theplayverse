@@ -8,7 +8,9 @@ const adminState = {
   bookings: {},
   selectedDate: null,
   socket: null,
-  isAuthenticated: false
+  isAuthenticated: false,
+  operatingHours: {},
+  password: null
 };
 
 const adminElements = {
@@ -44,6 +46,19 @@ const adminElements = {
   deleteGameName: document.getElementById('deleteGameName'),
   cancelDeleteGame: document.getElementById('cancelDeleteGame'),
   confirmDeleteGame: document.getElementById('confirmDeleteGame'),
+  // Operating hours
+  operatingHoursList: document.getElementById('operatingHoursList'),
+  hoursModal: document.getElementById('hoursModal'),
+  hoursForm: document.getElementById('hoursForm'),
+  hoursModalTitle: document.getElementById('hoursModalTitle'),
+  hoursDay: document.getElementById('hoursDay'),
+  hoursDayDisplay: document.getElementById('hoursDayDisplay'),
+  hoursOpen: document.getElementById('hoursOpen'),
+  hoursClose: document.getElementById('hoursClose'),
+  hoursEnabled: document.getElementById('hoursEnabled'),
+  hoursDefaultNote: document.getElementById('hoursDefaultNote'),
+  cancelHoursForm: document.getElementById('cancelHoursForm'),
+  saveHoursBtn: document.getElementById('saveHoursBtn'),
   // Tabs
   tabBtns: document.querySelectorAll('.admin-tab-btn'),
   tabContents: document.querySelectorAll('.admin-tab-content')
@@ -168,6 +183,8 @@ function switchTab(tab) {
 
   if (tab === 'games') {
     renderGamesList();
+  } else if (tab === 'hours') {
+    renderOperatingHours();
   }
 }
 
@@ -176,12 +193,14 @@ function switchTab(tab) {
 // ========================================
 async function loadAdminData() {
   try {
-    const [gamesRes, slotsRes] = await Promise.all([
+    const [gamesRes, slotsRes, hoursRes] = await Promise.all([
       fetch('/api/games'),
-      fetch('/api/slots')
+      fetch('/api/slots'),
+      fetch('/api/operating-hours')
     ]);
     adminState.games = await gamesRes.json();
     adminState.timeSlots = await slotsRes.json();
+    adminState.operatingHours = await hoursRes.json();
 
     // Don't load bookings until authenticated
     if (adminState.isAuthenticated) {
@@ -380,6 +399,154 @@ async function renderGamesList() {
     showAdminNotification('Failed to load games', 'error');
   }
 }
+
+// ========================================
+// OPERATING HOURS MANAGEMENT
+// ========================================
+async function renderOperatingHours() {
+  try {
+    const hours = adminState.operatingHours;
+    const dayOrder = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+    adminElements.operatingHoursList.innerHTML = dayOrder.map(day => {
+      const h = hours[day] || { open: '10:00', close: '22:00', enabled: true, is_default: true };
+      const isDefault = h.is_default !== false;
+      const dayLabel = day.charAt(0).toUpperCase() + day.slice(1);
+
+      // Check if overnight (close time <= open time)
+      const isOvernight = h.close <= h.open;
+
+      return `
+        <div class="admin-game-item">
+          <div class="admin-game-item-header">
+            <div>
+              <div class="admin-game-item-name">${dayLabel}</div>
+              <span class="admin-game-item-category">${isDefault ? 'Default (IPUDU)' : 'Custom'}</span>
+            </div>
+            <div class="admin-game-item-price">${h.open} - ${h.close} ${isOvernight ? '(Overnight)' : ''}</div>
+          </div>
+          <div class="admin-game-item-details">
+            <div class="admin-game-item-detail">
+              <span class="admin-game-item-detail-label">Status</span>
+              <span class="admin-game-item-detail-value">${h.enabled ? 'Enabled' : 'Disabled'}</span>
+            </div>
+          </div>
+          <div class="admin-game-item-actions">
+            <button class="btn btn-secondary" onclick="editOperatingHours('${day}')">Edit</button>
+            ${!isDefault ? `<button class="btn btn-delete" onclick="deleteOperatingHours('${day}')">Delete</button>` : '<span style="color: var(--fg-muted); font-size: 0.75rem;">Cannot delete default</span>'}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (Object.keys(hours).length === 0) {
+      adminElements.operatingHoursList.innerHTML = '<div class="admin-empty">No operating hours configured.</div>';
+    }
+  } catch (error) {
+    console.error('Failed to render operating hours:', error);
+    showAdminNotification('Failed to load operating hours', 'error');
+  }
+}
+
+function editOperatingHours(day) {
+  const hours = adminState.operatingHours;
+  const h = hours[day] || { open: '10:00', close: '22:00', enabled: true, is_default: true };
+  const isDefault = h.is_default !== false;
+  const dayLabel = day.charAt(0).toUpperCase() + day.slice(1);
+
+  adminElements.hoursModalTitle.textContent = `Edit ${dayLabel} Hours`;
+  adminElements.hoursDay.value = day;
+  adminElements.hoursDayDisplay.value = dayLabel;
+  adminElements.hoursOpen.value = h.open;
+  adminElements.hoursClose.value = h.close;
+  adminElements.hoursEnabled.checked = h.enabled;
+  adminElements.hoursDefaultNote.style.display = isDefault ? 'block' : 'none';
+  adminElements.hoursEnabled.disabled = isDefault;
+
+  adminElements.hoursModal.classList.add('show');
+}
+
+function closeHoursModal() {
+  adminElements.hoursModal.classList.remove('show');
+  adminElements.hoursForm.reset();
+  adminElements.hoursEnabled.disabled = false;
+}
+
+async function saveHours(e) {
+  e.preventDefault();
+
+  const day = adminElements.hoursDay.value;
+  const open_time = adminElements.hoursOpen.value;
+  const close_time = adminElements.hoursClose.value;
+  const enabled = adminElements.hoursEnabled.checked;
+
+  if (!day || !open_time || !close_time) {
+    showAdminNotification('All fields are required', 'error');
+    return;
+  }
+
+  try {
+    adminElements.saveHoursBtn.disabled = true;
+    adminElements.saveHoursBtn.textContent = 'Saving...';
+
+    const response = await fetch('/api/admin/operating-hours', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: adminState.password, day, open_time, close_time, enabled })
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      showAdminNotification(`Operating hours for ${day} updated`, 'success');
+      closeHoursModal();
+      // Reload operating hours
+      const hoursRes = await fetch('/api/operating-hours');
+      adminState.operatingHours = await hoursRes.json();
+      renderOperatingHours();
+    } else {
+      showAdminNotification(result.error || 'Failed to save hours', 'error');
+    }
+  } catch (error) {
+    console.error('Save hours error:', error);
+    showAdminNotification('Network error', 'error');
+  } finally {
+    adminElements.saveHoursBtn.disabled = false;
+    adminElements.saveHoursBtn.textContent = 'Save Hours';
+  }
+}
+
+async function deleteOperatingHours(day) {
+  if (!confirm(`Delete custom operating hours for ${day.charAt(0).toUpperCase() + day.slice(1)}? This will revert to default IPUDU timings.`)) return;
+
+  try {
+    // Just reset to default by disabling the custom entry
+    const response = await fetch('/api/admin/operating-hours', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: adminState.password, day, open_time: '10:00', close_time: '22:00', enabled: false })
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      showAdminNotification(`Operating hours for ${day} reset to default`, 'success');
+      // Reload operating hours
+      const hoursRes = await fetch('/api/operating-hours');
+      adminState.operatingHours = await hoursRes.json();
+      renderOperatingHours();
+    } else {
+      showAdminNotification(result.error || 'Failed to delete', 'error');
+    }
+  } catch (error) {
+    console.error('Delete hours error:', error);
+    showAdminNotification('Network error', 'error');
+  }
+}
+
+// Make functions globally accessible
+window.editOperatingHours = editOperatingHours;
+window.deleteOperatingHours = deleteOperatingHours;
 
 function openGameModal(game = null) {
   if (game) {
@@ -771,12 +938,17 @@ function setupAdminEventListeners() {
   adminElements.cancelDeleteGame.addEventListener('click', closeDeleteModal);
   adminElements.confirmDeleteGame.addEventListener('click', deleteGame);
 
+  // Operating hours management
+  adminElements.hoursForm.addEventListener('submit', saveHours);
+  adminElements.cancelHoursForm.addEventListener('click', closeHoursModal);
+
   // Close modals on overlay click
-  [adminElements.gameModal, adminElements.deleteGameModal].forEach(modal => {
+  [adminElements.gameModal, adminElements.deleteGameModal, adminElements.hoursModal].forEach(modal => {
     modal.addEventListener('click', (e) => {
       if (e.target === modal) {
         if (modal === adminElements.gameModal) closeGameModal();
         if (modal === adminElements.deleteGameModal) closeDeleteModal();
+        if (modal === adminElements.hoursModal) closeHoursModal();
       }
     });
   });

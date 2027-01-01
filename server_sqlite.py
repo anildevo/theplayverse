@@ -46,6 +46,21 @@ UPI_CONFIG = {
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "playverse2024")
 
 # ========================================
+# OPERATING HOURS CONFIGURATION (IPUDU Timings)
+# Monday-Friday: 6 PM - 1 AM (18:00 - 01:00)
+# Saturday-Sunday: 10 AM - 3 AM (10:00 - 03:00)
+# ========================================
+DEFAULT_OPERATING_HOURS = {
+    "monday": {"open": "18:00", "close": "01:00", "enabled": True},
+    "tuesday": {"open": "18:00", "close": "01:00", "enabled": True},
+    "wednesday": {"open": "18:00", "close": "01:00", "enabled": True},
+    "thursday": {"open": "18:00", "close": "01:00", "enabled": True},
+    "friday": {"open": "18:00", "close": "01:00", "enabled": True},
+    "saturday": {"open": "10:00", "close": "03:00", "enabled": True},
+    "sunday": {"open": "10:00", "close": "03:00", "enabled": True}
+}
+
+# ========================================
 # DATABASE SETUP
 # ========================================
 def get_db_connection():
@@ -69,6 +84,14 @@ def init_database():
         CREATE TABLE IF NOT EXISTS time_slots (
             id TEXT PRIMARY KEY, start_time TEXT NOT NULL,
             end_time TEXT NOT NULL, label TEXT NOT NULL
+        )
+    """)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS operating_hours (
+            day TEXT PRIMARY KEY, open_time TEXT NOT NULL,
+            close_time TEXT NOT NULL, enabled INTEGER DEFAULT 1,
+            is_default INTEGER DEFAULT 1,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
     cursor.execute("""
@@ -113,10 +136,14 @@ def seed_initial_data():
     ]
     for game in games:
         cursor.execute("""INSERT OR REPLACE INTO games (id, name, category, description, image, slots, price_per_hour, features) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""", game)
-    for hour in range(10, 22):
-        start = f"{hour:02d}:00"
-        end = f"{hour + 1:02d}:00"
-        cursor.execute("""INSERT OR REPLACE INTO time_slots (id, start_time, end_time, label) VALUES (?, ?, ?, ?)""", (f"slot-{hour}", start, end, f"{start} - {end}"))
+
+    # Seed operating hours (IPUDU timings - non-deletable defaults)
+    for day, hours in DEFAULT_OPERATING_HOURS.items():
+        cursor.execute("""
+            INSERT OR IGNORE INTO operating_hours (day, open_time, close_time, enabled, is_default)
+            VALUES (?, ?, ?, ?, ?)
+        """, (day, hours["open"], hours["close"], 1 if hours["enabled"] else 0, 1))
+
     conn.commit()
     conn.close()
     print("Initial data seeded!")
@@ -135,6 +162,93 @@ def generate_upi_qr_string(game_id, date, slot_id, booking_id, amount):
     name = UPI_CONFIG["merchant_name"]
     note = f"Playverse-{booking_id}-{game_id}-{date}-{slot_id}"
     return f"upi://pay?pa={upi_id}&pn={name}&am={amount}&cu={UPI_CONFIG['currency']}&tn={note}&tr={booking_id}"
+
+# ========================================
+# OPERATING HOURS HELPER FUNCTIONS
+# ========================================
+def get_day_name(date_str):
+    """Get day name from date string (YYYY-MM-DD)"""
+    try:
+        dt = datetime.strptime(date_str, "%Y-%m-%d")
+        return dt.strftime("%A").lower()
+    except:
+        return "monday"
+
+def get_operating_hours():
+    """Get operating hours from database"""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM operating_hours ORDER BY day")
+    hours = {}
+    for row in cursor.fetchall():
+        hours[row['day']] = {
+            'open': row['open_time'],
+            'close': row['close_time'],
+            'enabled': bool(row['enabled']),
+            'is_default': bool(row['is_default'])
+        }
+    conn.close()
+    # Return defaults if no data
+    if not hours:
+        return DEFAULT_OPERATING_HOURS
+    return hours
+
+def get_time_slots_for_date(date_str):
+    """Generate time slots for a specific date based on operating hours"""
+    day = get_day_name(date_str)
+    hours = get_operating_hours()
+    day_hours = hours.get(day, DEFAULT_OPERATING_HOURS.get(day, {"open": "10:00", "close": "22:00", "enabled": True}))
+
+    if not day_hours.get('enabled', True):
+        return []
+
+    open_time = day_hours['open']
+    close_time = day_hours['close']
+
+    # Parse times
+    open_hour = int(open_time.split(':')[0])
+    open_min = int(open_time.split(':')[1])
+    close_hour = int(close_time.split(':')[0])
+    close_min = int(close_time.split(':')[1])
+
+    slots = []
+
+    # Handle overnight hours (e.g., 18:00 - 01:00 or 22:00 - 03:00)
+    if close_hour <= open_hour or (close_hour == open_hour and close_min <= open_min):
+        # Overnight: open today, close next day
+        # First part: open_hour to 24:00
+        for hour in range(open_hour, 24):
+            start = f"{hour:02d}:00"
+            end = f"{hour + 1:02d}:00" if hour < 23 else "00:00"
+            slot_id = f"slot-{date_str}-{hour}"
+            slots.append({'id': slot_id, 'start_time': start, 'end_time': end, 'label': f"{start} - {end}"})
+        # Second part: 00:00 to close_hour
+        for hour in range(0, close_hour):
+            start = f"{hour:02d}:00"
+            end = f"{hour + 1:02d}:00"
+            slot_id = f"slot-{date_str}-{hour + 24}"
+            slots.append({'id': slot_id, 'start_time': start, 'end_time': end, 'label': f"{start} - {end}"})
+        # Handle close_min if not 00
+        if close_min > 0 and close_hour < 24:
+            start = f"{close_hour:02d}:00"
+            end = f"{close_hour:02d}:{close_min:02d}"
+            slot_id = f"slot-{date_str}-{close_hour + 24}"
+            slots.append({'id': slot_id, 'start_time': start, 'end_time': end, 'label': f"{start} - {end}"})
+    else:
+        # Same day: open_hour to close_hour
+        for hour in range(open_hour, close_hour):
+            start = f"{hour:02d}:00"
+            end = f"{hour + 1:02d}:00"
+            slot_id = f"slot-{date_str}-{hour}"
+            slots.append({'id': slot_id, 'start_time': start, 'end_time': end, 'label': f"{start} - {end}"})
+        # Handle partial hour at close
+        if close_min > 0:
+            start = f"{close_hour:02d}:00"
+            end = f"{close_hour:02d}:{close_min:02d}"
+            slot_id = f"slot-{date_str}-{close_hour}"
+            slots.append({'id': slot_id, 'start_time': start, 'end_time': end, 'label': f"{start} - {end}"})
+
+    return slots
 
 def row_to_game(row):
     return {'id': row['id'], 'name': row['name'], 'category': row['category'],
@@ -173,6 +287,14 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
             return
         if path == "/api/slots":
             self.send_json(self.get_time_slots())
+            return
+        if path.startswith("/api/slots/"):
+            # Get slots for specific date: /api/slots/2024-12-31
+            date = path.split("/")[-1]
+            self.send_json(self.get_time_slots_for_date(date))
+            return
+        if path == "/api/operating-hours":
+            self.send_json(self.get_operating_hours())
             return
         if path.startswith("/api/bookings/"):
             parts = path.split("/")
@@ -285,6 +407,28 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json({"success": True, "message": "Payment rejected by admin. Slot released.", "status": "failed"})
             else: self.send_json({"error": "Invalid action"}, status=400)
             return
+        if path == "/api/admin/operating-hours":
+            if data.get("password") != ADMIN_PASSWORD: self.send_error(401, "Unauthorized"); return
+            day = data.get("day")
+            open_time = data.get("open_time")
+            close_time = data.get("close_time")
+            enabled = data.get("enabled", True)
+            if not day or not open_time or not close_time:
+                self.send_json({"error": "Day, open_time, and close_time required"}, status=400); return
+            # Check if it's a default day (prevent deletion/disabling of default config)
+            conn = get_db_connection(); cursor = conn.cursor()
+            cursor.execute("SELECT is_default FROM operating_hours WHERE day = ?", (day,))
+            row = cursor.fetchone()
+            conn.close()
+            if row and row['is_default']:
+                # Default days cannot be disabled
+                if not enabled:
+                    self.send_json({"error": "Cannot disable default operating hours"}, status=400); return
+                # But they CAN be updated (admin can edit timings)
+                # Keep is_default = 1 to preserve the fact it's a default day
+            self.update_operating_hours(day, open_time, close_time, enabled)
+            self.send_json({"success": True, "message": f"Operating hours for {day} updated"})
+            return
         self.send_error(404, "Not found")
 
     def do_DELETE(self):
@@ -348,10 +492,31 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
         conn.commit(); conn.close()
 
     def get_time_slots(self):
+        # Return time slots for today by default
+        today = datetime.now().strftime("%Y-%m-%d")
+        return get_time_slots_for_date(today)
+
+    def get_time_slots_for_date(self, date_str):
+        """Get time slots for a specific date"""
+        return get_time_slots_for_date(date_str)
+
+    def get_operating_hours(self):
+        """Get operating hours configuration"""
+        hours = get_operating_hours()
+        return {day: {"open": h["open"], "close": h["close"], "enabled": h["enabled"]} for day, h in hours.items()}
+
+    def update_operating_hours(self, day, open_time, close_time, enabled=True):
+        """Update operating hours for a day (admin only, but default days cannot be deleted)"""
+        # Preserve is_default if it was already set
         conn = get_db_connection(); cursor = conn.cursor()
-        cursor.execute("SELECT * FROM time_slots ORDER BY start_time")
-        slots = [dict(row) for row in cursor.fetchall()]
-        conn.close(); return slots
+        cursor.execute("SELECT is_default FROM operating_hours WHERE day = ?", (day,))
+        row = cursor.fetchone()
+        is_default = row['is_default'] if row else 0
+        cursor.execute("""
+            INSERT OR REPLACE INTO operating_hours (day, open_time, close_time, enabled, is_default, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (day, open_time, close_time, 1 if enabled else 0, is_default, datetime.now().isoformat()))
+        conn.commit(); conn.close()
 
     def get_bookings(self, game_id, date):
         conn = get_db_connection(); cursor = conn.cursor()

@@ -65,9 +65,8 @@ async function initializeApp() {
   elements.bookingDate.value = today;
   state.selectedDate = today;
 
-  // Load games and slots
+  // Load games only (slots will be loaded per date)
   await loadGames();
-  await loadTimeSlots();
 
   // Render games catalog
   renderGamesCatalog(state.games);
@@ -87,15 +86,6 @@ async function loadGames() {
   } catch (error) {
     console.error('Failed to load games:', error);
     showNotification('Failed to load games', 'error');
-  }
-}
-
-async function loadTimeSlots() {
-  try {
-    const response = await fetch('/api/slots');
-    state.timeSlots = await response.json();
-  } catch (error) {
-    console.error('Failed to load time slots:', error);
   }
 }
 
@@ -290,9 +280,12 @@ async function loadAndRenderSlots() {
 
   elements.slotsGrid.innerHTML = '<div class="loading"><div class="spinner"></div>Loading slots...</div>';
 
-  const bookings = await loadBookings(state.selectedGame, state.selectedDate);
+  const [bookings, slotsRes] = await Promise.all([
+    loadBookings(state.selectedGame, state.selectedDate),
+    fetch(`/api/slots/${state.selectedDate}`).then(r => r.json())
+  ]);
 
-  elements.slotsGrid.innerHTML = state.timeSlots.map(slot => {
+  elements.slotsGrid.innerHTML = slotsRes.map(slot => {
     const booking = bookings[slot.id] || { booked: false };
     const isBooked = booking.booked;
     const isSelected = state.selectedSlot === slot.id;

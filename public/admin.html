@@ -47,6 +47,7 @@
       <div class="admin-tabs">
         <button class="admin-tab-btn active" data-tab="bookings">📅 Bookings</button>
         <button class="admin-tab-btn" data-tab="games">🎮 Games Catalog</button>
+        <button class="admin-tab-btn" data-tab="hours">🕐 Operating Hours</button>
       </div>
 
       <!-- Bookings Tab -->
@@ -92,6 +93,18 @@
 
         <div class="admin-games-list" id="adminGamesList">
           <!-- Games list will be loaded here -->
+        </div>
+      </div>
+
+      <!-- Operating Hours Tab -->
+      <div class="admin-tab-content" id="tabHours">
+        <div class="admin-toolbar">
+          <h2>Operating Hours (IPUDU Timings)</h2>
+          <p style="color: var(--fg-muted); font-size: 0.875rem;">Default timings cannot be deleted. You can modify them.</p>
+        </div>
+
+        <div class="operating-hours-list" id="operatingHoursList">
+          <!-- Operating hours will be loaded here -->
         </div>
       </div>
     </div>
@@ -162,6 +175,42 @@
           <button type="button" class="btn btn-secondary" id="cancelDeleteGame">Cancel</button>
           <button type="button" class="btn btn-primary" style="background: var(--gradient-secondary);" id="confirmDeleteGame">Delete</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Edit Operating Hours Modal -->
+    <div class="modal" id="hoursModal">
+      <div class="modal-content" style="max-width: 500px;">
+        <div class="modal-icon info">🕐</div>
+        <h2 id="hoursModalTitle">Edit Operating Hours</h2>
+        <form id="hoursForm">
+          <input type="hidden" id="hoursDay" name="day">
+          <div class="form-group">
+            <label for="hoursDayDisplay">Day</label>
+            <input type="text" id="hoursDayDisplay" name="dayDisplay" readonly style="background: var(--bg-tertiary);">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="hoursOpen">Open Time *</label>
+              <input type="time" id="hoursOpen" name="open_time" required>
+            </div>
+            <div class="form-group">
+              <label for="hoursClose">Close Time *</label>
+              <input type="time" id="hoursClose" name="close_time" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="hoursEnabled" name="enabled" checked>
+              <span>Enabled</span>
+            </label>
+            <small id="hoursDefaultNote" style="color: var(--accent-secondary); display: none;">This is a default timing - cannot be disabled</small>
+          </div>
+          <div class="form-navigation">
+            <button type="button" class="btn btn-secondary" id="cancelHoursForm">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveHoursBtn">Save Hours</button>
+          </div>
+        </form>
       </div>
     </div>
   </main>
