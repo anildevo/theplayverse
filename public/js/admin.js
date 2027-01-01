@@ -684,8 +684,12 @@ window.confirmDeleteGame = confirmDeleteGame;
 // ========================================
 // RENDERING
 // ========================================
-function renderAdminDashboard() {
-  const { games, timeSlots, bookings, selectedDate } = adminState;
+async function renderAdminDashboard() {
+  const { games, bookings, selectedDate } = adminState;
+
+  // Fetch time slots for the selected date
+  const slotsRes = await fetch(`/api/slots/${selectedDate}`);
+  const timeSlots = await slotsRes.json();
 
   // Calculate stats
   let totalSlots = 0;
