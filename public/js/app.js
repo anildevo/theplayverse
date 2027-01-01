@@ -13,40 +13,43 @@ const state = {
   socket: null
 };
 
-// DOM Elements
-const elements = {
-  navbar: document.getElementById('navbar'),
-  navLinks: document.getElementById('navLinks'),
-  mobileMenuBtn: document.getElementById('mobileMenuBtn'),
-  gamesGrid: document.getElementById('gamesGrid'),
-  categoryTabs: document.getElementById('categoryTabs'),
-  gameSelector: document.getElementById('gameSelector'),
-  bookingDate: document.getElementById('bookingDate'),
-  slotsGrid: document.getElementById('slotsGrid'),
-  bookingSummary: document.getElementById('bookingSummary'),
-  customerForm: document.getElementById('customerForm'),
-  customerName: document.getElementById('customerName'),
-  customerPhone: document.getElementById('customerPhone'),
-  customerEmail: document.getElementById('customerEmail'),
-  confirmationModal: document.getElementById('confirmationModal'),
-  errorModal: document.getElementById('errorModal'),
-  bookingDetails: document.getElementById('bookingDetails'),
-  bookingIdDisplay: document.getElementById('bookingIdDisplay'),
-  errorMessage: document.getElementById('errorMessage'),
-  nextToDate: document.getElementById('nextToDate'),
-  nextToDetails: document.getElementById('nextToDetails'),
-  backToGame: document.getElementById('backToGame'),
-  backToSlots: document.getElementById('backToSlots'),
-  confirmBooking: document.getElementById('confirmBooking'),
-  closeModal: document.getElementById('closeModal'),
-  closeErrorModal: document.getElementById('closeErrorModal'),
-  step1: document.getElementById('step1'),
-  step2: document.getElementById('step2'),
-  step3: document.getElementById('step3')
-};
+// DOM Elements (initially empty)
+let elements = {};
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', async () => {
+  // Now grab elements when DOM is ready
+  elements = {
+    navbar: document.getElementById('navbar'),
+    navLinks: document.getElementById('navLinks'),
+    mobileMenuBtn: document.getElementById('mobileMenuBtn'),
+    gamesGrid: document.getElementById('gamesGrid'),
+    categoryTabs: document.getElementById('categoryTabs'),
+    gameSelector: document.getElementById('gameSelector'),
+    bookingDate: document.getElementById('bookingDate'),
+    slotsGrid: document.getElementById('slotsGrid'),
+    bookingSummary: document.getElementById('bookingSummary'),
+    customerForm: document.getElementById('customerForm'),
+    customerName: document.getElementById('customerName'),
+    customerPhone: document.getElementById('customerPhone'),
+    customerEmail: document.getElementById('customerEmail'),
+    confirmationModal: document.getElementById('confirmationModal'),
+    errorModal: document.getElementById('errorModal'),
+    bookingDetails: document.getElementById('bookingDetails'),
+    bookingIdDisplay: document.getElementById('bookingIdDisplay'),
+    errorMessage: document.getElementById('errorMessage'),
+    nextToDate: document.getElementById('nextToDate'),
+    nextToDetails: document.getElementById('nextToDetails'),
+    backToGame: document.getElementById('backToGame'),
+    backToSlots: document.getElementById('backToSlots'),
+    confirmBooking: document.getElementById('confirmBooking'),
+    closeModal: document.getElementById('closeModal'),
+    closeErrorModal: document.getElementById('closeErrorModal'),
+    step1: document.getElementById('step1'),
+    step2: document.getElementById('step2'),
+    step3: document.getElementById('step3')
+  };
+
   await initializeApp();
   setupEventListeners();
   setupSocketConnection();
