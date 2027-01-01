@@ -657,7 +657,13 @@ function showPaymentPendingModal(bookingId) {
         clearInterval(window._paymentPoll);
         window._paymentPoll = null;
         document.getElementById('pendingModal').classList.remove('show');
-        showSuccessPopup(bookingId);
+
+        // Show Final Success Message
+        showNotification('Thank you! Your slot is booked successfully!', 'success');
+
+        // Update confirmation modal
+        document.getElementById('bookingIdDisplay').textContent = bookingId;
+        document.getElementById('confirmationModal').classList.add('show');
       } else if (data.status === 'failed') {
         clearInterval(window._paymentPoll);
         window._paymentPoll = null;
