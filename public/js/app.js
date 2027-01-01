@@ -732,6 +732,8 @@ function showErrorModal(message) {
 function closeModals() {
   elements.confirmationModal.classList.remove('show');
   elements.errorModal.classList.remove('show');
+  document.getElementById('pendingModal')?.classList.remove('show');
+  document.getElementById('paymentModal')?.classList.remove('show');
 }
 
 function resetBookingForm() {
