@@ -572,9 +572,10 @@ async function confirmPayment(bookingId) {
     const result = await response.json();
 
     if (result.success) {
-      showNotification('Payment successful! Your booking is confirmed.', 'success');
+      console.log('Payment result:', result);
+      showNotification('Payment sent! We are processing...', 'info');
       document.getElementById('paymentModal').classList.remove('show');
-      // Show success confirmation
+      // Show PENDING state modal
       showPaymentPendingModal(bookingId);
     } else {
       showNotification(result.error || 'Failed to confirm payment', 'error');
