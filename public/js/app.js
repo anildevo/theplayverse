@@ -788,14 +788,15 @@ function filterGames(category) {
 // ========================================
 function scrollToBooking() {
   document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
-  // Auto-select the game in step 1
+  // Auto-select the game in step 1 and go straight to step 2 (Slots)
   setTimeout(() => {
     const radio = document.getElementById(`game-${state.selectedGame}`);
     if (radio) {
       radio.checked = true;
       radio.dispatchEvent(new Event('change'));
     }
-  }, 500);
+    goToStep(2);
+  }, 400);
 }
 
 function showNotification(message, type = 'info') {

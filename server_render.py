@@ -102,14 +102,12 @@ def seed_initial_data():
         return
     print("Seeding initial data...")
     games = [
+        ('ps4-1', 'PlayStation 4 Pro', 'Console', 'Classic PS4 Pro with DualShock 4 controllers and top blockbuster titles.', 'https://images.unsplash.com/photo-1607853202273-797f1c22a38e?w=400&h=300&fit=crop', 3, 100, json.dumps(['4K HDR', 'DualShock 4', 'Top Hit Games'])),
         ('ps5-1', 'PlayStation 5', 'Console', 'Latest PS5 with DualSense controller. 4K gaming, ray tracing, ultra-fast SSD.', 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop', 4, 150, json.dumps(['4K Gaming', 'Ray Tracing', 'DualSense Controller', 'PS Plus Games'])),
-        ('ps5-2', 'PlayStation 5 Digital', 'Console', 'PS5 Digital Edition - all digital games library.', 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=400&h=300&fit=crop', 3, 120, json.dumps(['4K Gaming', 'Digital Library', 'DualSense Controller'])),
-        ('xbox-1', 'Xbox Series X', 'Console', 'Most powerful Xbox ever. 12 teraflops, 4K@120fps, Game Pass Ultimate.', 'https://images.unsplash.com/photo-1621259182978-fbf93132d53d?w=400&h=300&fit=crop', 3, 150, json.dumps(['4K@120fps', 'Game Pass Ultimate', 'Quick Resume', 'Backward Compatibility'])),
-        ('xbox-2', 'Xbox Series S', 'Console', 'Next-gen performance in the smallest Xbox ever.', 'https://images.unsplash.com/photo-1621259182978-fbf93132d53d?w=400&h=300&fit=crop', 4, 100, json.dumps(['1440p@120fps', 'Game Pass', 'Compact Design', 'Digital Only'])),
-        ('pc-1', 'Gaming PC - RTX 4080', 'PC', 'High-end gaming PC with RTX 4080, i7-13700K, 32GB RAM.', 'https://images.unsplash.com/photo-1587202372775-e229f172b9d6?w=400&h=300&fit=crop', 2, 200, json.dumps(['RTX 4080', 'i7-13700K', '32GB DDR5', '1TB NVMe', '4K Ultra'])),
-        ('pc-2', 'Gaming PC - RTX 4070', 'PC', 'Mid-range beast with RTX 4070, i5-13600K, 16GB RAM.', 'https://images.unsplash.com/photo-1587202372775-e229f172b9d6?w=400&h=300&fit=crop', 3, 150, json.dumps(['RTX 4070', 'i5-13600K', '16GB DDR5', '512GB NVMe', '1440p Ultra'])),
         ('vr-1', 'Meta Quest 3 VR', 'VR', 'Mixed reality headset with full color passthrough.', 'https://images.unsplash.com/photo-1635093841227-651517397e8d?w=400&h=300&fit=crop', 2, 180, json.dumps(['Mixed Reality', 'Full Color Passthrough', 'Touch Plus Controllers', 'Wireless'])),
-        ('racing-1', 'Sim Racing Rig', 'Sim Racing', 'Professional sim racing setup with force feedback wheel.', 'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=400&h=300&fit=crop', 1, 250, json.dumps(['Direct Drive Wheel', 'Load Cell Pedals', 'Triple Monitor', 'Motion Platform']))
+        ('racing-1', 'Sim Racing Rig', 'Sim Racing', 'Professional sim racing setup with force feedback wheel.', 'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=400&h=300&fit=crop', 1, 250, json.dumps(['Direct Drive Wheel', 'Load Cell Pedals', 'Triple Monitor', 'Motion Platform'])),
+        ('xbox-1', 'Xbox Series X', 'Console', 'Most powerful Xbox ever. 12 teraflops, 4K@120fps, Game Pass Ultimate.', 'https://images.unsplash.com/photo-1621259182978-fbf93132d53d?w=400&h=300&fit=crop', 3, 150, json.dumps(['4K@120fps', 'Game Pass Ultimate', 'Quick Resume', 'Backward Compatibility'])),
+        ('pc-1', 'Gaming PC - RTX 4080', 'PC', 'High-end gaming PC with RTX 4080, i7-13700K, 32GB RAM.', 'https://images.unsplash.com/photo-1587202372775-e229f172b9d6?w=400&h=300&fit=crop', 2, 200, json.dumps(['RTX 4080', 'i7-13700K', '32GB DDR5', '1TB NVMe', '4K Ultra']))
     ]
     for game in games:
         cursor.execute("""INSERT OR REPLACE INTO games (id, name, category, description, image, slots, price_per_hour, features) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""", game)
@@ -323,7 +321,8 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
     # ========================================
     def get_all_games(self):
         conn = get_db_connection(); cursor = conn.cursor()
-        cursor.execute("SELECT * FROM games ORDER BY category, name")
+        # Sort by creation time to preserve the seed order (PS4, PS5, VR, Racing)
+        cursor.execute("SELECT * FROM games ORDER BY created_at ASC")
         games = [row_to_game(row) for row in cursor.fetchall()]
         conn.close(); return games
 
