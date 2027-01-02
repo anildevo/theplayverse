@@ -110,9 +110,23 @@ def init_database():
             FOREIGN KEY (slot_id) REFERENCES time_slots (id)
         )
     """)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS walkin_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            session_id TEXT UNIQUE NOT NULL,
+            customer_name TEXT NOT NULL, customer_phone TEXT NOT NULL,
+            console_number INTEGER NOT NULL, game_id TEXT,
+            entry_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            exit_time TIMESTAMP, duration_seconds INTEGER,
+            is_active INTEGER DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_bookings_game_date ON bookings(game_id, date)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_bookings_booking_id ON bookings(booking_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_bookings_payment_status ON bookings(payment_status)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_walkin_date ON walkin_sessions(entry_time)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_walkin_session_id ON walkin_sessions(session_id)")
     conn.commit()
     conn.close()
     print(f"Database initialized at: {DB_PATH}")
@@ -323,6 +337,20 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
                 if bookings: all_bookings[game['id']] = bookings
             self.send_json({"date": date, "games": self.get_all_games(), "bookings": all_bookings})
             return
+        # Walk-in sessions API (admin only)
+        if path.startswith("/api/admin/walkins/") and len(path.split("/")) == 4:
+            if query.get("password", [""])[0] != ADMIN_PASSWORD:
+                self.send_error(401, "Unauthorized")
+                return
+            date = path.split("/")[-1]
+            self.send_json(self.get_walkin_sessions(date))
+            return
+        if path == "/api/admin/walkins":
+            if query.get("password", [""])[0] != ADMIN_PASSWORD:
+                self.send_error(401, "Unauthorized")
+                return
+            self.send_json(self.get_all_walkin_sessions())
+            return
         if path == "/health":
             self.send_json({"status": "ok", "timestamp": datetime.now().isoformat()})
             return
@@ -375,6 +403,19 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json({"success": True, "message": "Payment already verified", "status": "verified"}); return
             self.update_booking_payment_status(booking_id, "paid", payment_confirmed_at=datetime.now().isoformat())
             self.send_json({"success": True, "message": "Payment confirmation received! Admin will verify shortly.", "status": "paid"})
+            return
+        # Walk-in session API
+        if path == "/api/admin/walkins":
+            if data.get("password") != ADMIN_PASSWORD:
+                self.send_error(401, "Unauthorized"); return
+            customer_name = data.get("customerName")
+            customer_phone = data.get("customerPhone")
+            console_number = data.get("consoleNumber")
+            game_id = data.get("gameId")
+            if not all([customer_name, customer_phone, console_number]):
+                self.send_json({"error": "Missing required fields"}, status=400); return
+            session = self.create_walkin_session(customer_name, customer_phone, console_number, game_id)
+            self.send_json({"success": True, "session": session})
             return
         self.send_error(404, "Not found")
 
@@ -439,6 +480,18 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
             self.update_operating_hours(day, open_time, close_time, enabled)
             self.send_json({"success": True, "message": f"Operating hours for {day} updated"})
             return
+        # End walk-in session
+        if path == "/api/admin/walkins/end":
+            if data.get("password") != ADMIN_PASSWORD:
+                self.send_error(401, "Unauthorized"); return
+            session_id = data.get("sessionId")
+            if not session_id:
+                self.send_json({"error": "Session ID required"}, status=400); return
+            if self.end_walkin_session(session_id):
+                self.send_json({"success": True, "message": "Session ended"})
+            else:
+                self.send_error(404, "Session not found")
+            return
         self.send_error(404, "Not found")
 
     def do_DELETE(self):
@@ -464,6 +517,17 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
                 if self.cancel_booking_internal(game_id, date, slot_id):
                     self.send_json({"success": True, "message": "Booking cancelled"})
                 else: self.send_error(404, "Booking not found")
+            return
+        if path == "/api/admin/walkins/end":
+            if data.get("password") != ADMIN_PASSWORD:
+                self.send_error(401, "Unauthorized"); return
+            session_id = data.get("sessionId")
+            if not session_id:
+                self.send_json({"error": "Session ID required"}, status=400); return
+            if self.end_walkin_session(session_id):
+                self.send_json({"success": True, "message": "Session ended"})
+            else:
+                self.send_error(404, "Session not found")
             return
         self.send_error(404, "Not found")
 
@@ -572,6 +636,56 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
         conn = get_db_connection(); cursor = conn.cursor()
         cursor.execute("UPDATE bookings SET booked = 0, payment_status = 'cancelled' WHERE game_id = ? AND date = ? AND slot_id = ?", (game_id, date, slot_id))
         affected = cursor.rowcount; conn.commit(); conn.close()
+        return affected > 0
+
+    # Walk-in session operations
+    def create_walkin_session(self, customer_name, customer_phone, console_number, game_id):
+        conn = get_db_connection(); cursor = conn.cursor()
+        session_id = str(uuid.uuid4())[:8].upper()
+        cursor.execute("""
+            INSERT INTO walkin_sessions (session_id, customer_name, customer_phone, console_number, game_id, entry_time, is_active)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (session_id, customer_name, customer_phone, console_number, game_id, datetime.now().isoformat(), 1))
+        conn.commit(); conn.close()
+        return {
+            'sessionId': session_id,
+            'customerName': customer_name,
+            'customerPhone': customer_phone,
+            'consoleNumber': console_number,
+            'gameId': game_id,
+            'entryTime': datetime.now().isoformat(),
+            'isActive': True
+        }
+
+    def get_walkin_sessions(self, date):
+        conn = get_db_connection(); cursor = conn.cursor()
+        # Get sessions for a specific date (by entry_time date)
+        cursor.execute("""
+            SELECT * FROM walkin_sessions
+            WHERE date(entry_time) = date(?)
+            ORDER BY entry_time DESC
+        """, (date,))
+        sessions = [dict(row) for row in cursor.fetchall()]
+        conn.close()
+        return sessions
+
+    def get_all_walkin_sessions(self):
+        conn = get_db_connection(); cursor = conn.cursor()
+        cursor.execute("SELECT * FROM walkin_sessions ORDER BY entry_time DESC LIMIT 100")
+        sessions = [dict(row) for row in cursor.fetchall()]
+        conn.close()
+        return sessions
+
+    def end_walkin_session(self, session_id):
+        conn = get_db_connection(); cursor = conn.cursor()
+        cursor.execute("""
+            UPDATE walkin_sessions
+            SET exit_time = ?, is_active = 0,
+                duration_seconds = CAST(strftime('%s', ?) - strftime('%s', entry_time) AS INTEGER)
+            WHERE session_id = ?
+        """, (datetime.now().isoformat(), datetime.now().isoformat(), session_id))
+        affected = cursor.rowcount
+        conn.commit(); conn.close()
         return affected > 0
 
     def send_json(self, data, status=200):

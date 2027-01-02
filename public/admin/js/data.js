@@ -135,6 +135,9 @@ const DataStore = (function() {
       const today = new Date().toISOString().split('T')[0];
       await loadBookingsForDate(today);
 
+      // Load walk-in sessions from backend
+      await loadWalkinSessions(today);
+
       // Initialize consoles based on games
       initializeConsolesFromGames();
 
@@ -147,6 +150,44 @@ const DataStore = (function() {
       return false;
     } finally {
       isLoading = false;
+    }
+  }
+
+  async function loadWalkinSessions(date) {
+    try {
+      const sessions = await apiGet(`/admin/walkins/${date}`);
+      if (sessions && sessions.length > 0) {
+        // Convert backend sessions to activeCustomers format
+        sessions.forEach(session => {
+          if (session.is_active) {
+            const customer = {
+              id: session.session_id,
+              name: session.customer_name,
+              phoneNumber: session.customer_phone,
+              entryTime: new Date(session.entry_time),
+              exitTime: session.exit_time ? new Date(session.exit_time) : null,
+              consoleNumber: session.console_number,
+              gameId: session.game_id,
+              sessionId: session.session_id,
+              isWalkIn: true
+            };
+            if (!activeCustomers) activeCustomers = [];
+            activeCustomers.push(customer);
+
+            // Mark console as occupied
+            const console = consoles.find(c => c.number === session.console_number);
+            if (console) {
+              console.isOccupied = true;
+              console.currentCustomerId = session.session_id;
+              console.customerName = session.customer_name;
+              console.customerPhone = session.customer_phone;
+              console.entryTime = new Date(session.entry_time);
+            }
+          }
+        });
+      }
+    } catch (e) {
+      console.warn('Failed to load walk-in sessions:', e);
     }
   }
 
@@ -239,7 +280,7 @@ const DataStore = (function() {
   // ========================================
   // CUSTOMER OPERATIONS (for walk-in customers)
   // ========================================
-  function addCustomer(name, phoneNumber, consoleNumber) {
+  async function addCustomer(name, phoneNumber, consoleNumber) {
     // Validate console available
     const console = consoles.find(c => c.number === consoleNumber);
     if (!console || console.isOccupied) {
@@ -256,8 +297,23 @@ const DataStore = (function() {
       consoleNumber: consoleNumber,
       gameId: console.gameId,
       gameName: console.gameName,
-      isWalkIn: true // Mark as walk-in (not booked via website)
+      isWalkIn: true
     };
+
+    // Save to backend (SQLite)
+    try {
+      const response = await apiPost('/admin/walkins', {
+        password: await getAdminPassword(),
+        customerName: customer.name,
+        customerPhone: customer.phoneNumber,
+        consoleNumber: consoleNumber,
+        gameId: console.gameId
+      });
+      customer.sessionId = response.session.sessionId;
+    } catch (e) {
+      console.warn('Failed to save walk-in to backend:', e);
+      // Continue locally even if backend fails
+    }
 
     // Add to active customers (in-memory for walk-ins)
     if (!activeCustomers) activeCustomers = [];
@@ -274,13 +330,41 @@ const DataStore = (function() {
     return customer;
   }
 
-  function stopSession(customerId) {
+  function getAdminPassword() {
+    // Get admin password from localStorage session (simpler than IndexedDB cross-module)
+    try {
+      const sessionData = localStorage.getItem('playverse_admin_session');
+      if (sessionData) {
+        const session = JSON.parse(sessionData);
+        if (session && session.adminId && DEMO_PINS[session.adminId]) {
+          return DEMO_PINS[session.adminId];
+        }
+      }
+    } catch (e) {
+      console.warn('Could not get admin password from session:', e);
+    }
+    return 'playverse2024'; // fallback
+  }
+
+  async function stopSession(customerId) {
     const customer = activeCustomers?.find(c => c.id === customerId);
     if (!customer) throw new Error('Customer not found');
     if (customer.exitTime) throw new Error('Session already stopped');
 
     const now = new Date();
     customer.exitTime = now;
+
+    // End session on backend if walk-in with sessionId
+    if (customer.sessionId) {
+      try {
+        await apiPost('/admin/walkins/end', {
+          password: await getAdminPassword(),
+          sessionId: customer.sessionId
+        });
+      } catch (e) {
+        console.warn('Failed to end walk-in on backend:', e);
+      }
+    }
 
     // Free up the console
     if (customer.consoleNumber) {
