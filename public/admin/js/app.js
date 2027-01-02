@@ -17,7 +17,7 @@ const App = (function() {
     try {
       // Initialize core modules (order matters)
       window.Auth.init();
-      window.DataStore.loadData();
+      await window.DataStore.loadData();
       window.Views.init();
 
       // Setup periodic updates for active session durations
@@ -116,7 +116,7 @@ const App = (function() {
       if (document.visibilityState === 'visible') {
         // App became visible - refresh data
         if (window.Auth.isAuthenticated()) {
-          window.DataStore.loadData();
+          await window.DataStore.loadData();
         }
       } else {
         // App hidden - could pause updates
@@ -129,7 +129,7 @@ const App = (function() {
     window.addEventListener('online', () => {
       showToast('Back online', 'success');
       if (window.Auth.isAuthenticated()) {
-        window.DataStore.loadData();
+        await window.DataStore.loadData();
       }
     });
 
