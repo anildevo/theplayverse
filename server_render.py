@@ -2,6 +2,7 @@
 """
 The Playverse - Render.com Compatible Server
 Single-port HTTP server with SQLite (no separate WebSocket port)
+Now includes Admin PWA at /admin
 """
 
 import http.server
@@ -278,6 +279,15 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
         path = parsed.path
         query = parse_qs(parsed.query)
 
+        # Admin PWA routes - serve at /admin/
+        if path == "/admin" or path == "/admin/":
+            self.path = "/admin/index.html"
+            return super().do_GET()
+        if path.startswith("/admin/") and not path.startswith("/api/"):
+            # Serve static files from /admin/ directory
+            return super().do_GET()
+
+        # Existing API routes
         if path == "/api/games":
             self.send_json(self.get_all_games())
             return
@@ -317,10 +327,10 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"status": "ok", "timestamp": datetime.now().isoformat()})
             return
 
-        # SPA fallback
+        # SPA fallback for main site
         if path == "/" or path == "":
             self.path = "/index.html"
-        elif not path.startswith("/api/") and "." not in path.split("/")[-1]:
+        elif not path.startswith("/api/") and not path.startswith("/admin/") and "." not in path.split("/")[-1]:
             self.path = "/index.html"
         return super().do_GET()
 
@@ -574,6 +584,7 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
+
 # ========================================
 # MAIN
 # ========================================
@@ -589,7 +600,9 @@ if __name__ == "__main__":
         print(f"  The Playverse Server (Render Compatible)")
         print(f"{'='*50}")
         print(f"  HTTP Server: http://0.0.0.0:{PORT}")
-        print(f"  Admin Panel: http://0.0.0.0:{PORT}/admin.html")
+        print(f"  Main Site:   http://0.0.0.0:{PORT}/")
+        print(f"  Admin Panel: http://0.0.0.0:{PORT}/admin.html (legacy)")
+        print(f"  Admin PWA:   http://0.0.0.0:{PORT}/admin/ (new)")
         print(f"  Password:    {ADMIN_PASSWORD}")
         print(f"  Database:    {DB_PATH}")
         print(f"{'='*50}\n")
