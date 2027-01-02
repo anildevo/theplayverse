@@ -1,52 +1,25 @@
 /**
  * Playverse Admin PWA - Data Management Module
- * Mirrors SwiftUI CustomerManager with localStorage persistence
- * Compatible with existing SwiftUI app data format
+ * Connects to existing SQLite backend via API
+ * Uses same data format as SwiftUI app for compatibility
  */
 
 const DataStore = (function() {
   'use strict';
 
-  // Storage keys (matching SwiftUI UserDefaults keys)
-  const CUSTOMERS_KEY = 'playverse_customers';
-  const CONSOLES_KEY = 'playverse_consoles';
-  const SETTINGS_KEY = 'playverse_settings';
-
-  // Default configuration
-  const DEFAULT_CONSOLES_COUNT = 10;
-  const CONSOLE_NUMBERS = Array.from({ length: DEFAULT_CONSOLES_COUNT }, (_, i) => i + 1);
+  // API base URL
+  const API_BASE = '/api';
 
   // State
-  let customers = [];
+  let games = [];
+  let bookings = {};
   let consoles = [];
   let listeners = new Set();
+  let isLoading = false;
 
-  // Safari private browsing fallback - localStorage may be blocked
-  let memoryStorage = { customers: [], consoles: [] };
-  let useMemoryFallback = false;
-  try {
-    localStorage.setItem('test', 'test');
-    localStorage.removeItem('test');
-  } catch (e) {
-    useMemoryFallback = true;
-    console.warn('localStorage blocked, using memory fallback');
-  }
-
-  // Safe localStorage wrapper
-  function safeSet(key, val) {
-    if (useMemoryFallback) {
-      memoryStorage[key] = val;
-    } else {
-      localStorage.setItem(key, JSON.stringify(val));
-    }
-  }
-
-  function safeGet(key) {
-    if (useMemoryFallback) {
-      return memoryStorage[key];
-    }
-    return localStorage.getItem(key);
-  }
+  // Default configuration - 10 consoles
+  const DEFAULT_CONSOLES_COUNT = 10;
+  const CONSOLE_NUMBERS = Array.from({ length: DEFAULT_CONSOLES_COUNT }, (_, i) => i + 1);
 
   // Generate UUID v4
   function generateId() {
@@ -57,59 +30,16 @@ const DataStore = (function() {
     });
   }
 
-  // Load data from localStorage
-  function loadData() {
-    try {
-      // Load customers
-      const customersData = safeGet(CUSTOMERS_KEY);
-      if (customersData) {
-        customers = JSON.parse(customersData).map(c => ({
-          ...c,
-          id: c.id || generateId(),
-          entryTime: c.entryTime ? new Date(c.entryTime) : new Date(),
-          exitTime: c.exitTime ? new Date(c.exitTime) : null,
-          consoleNumber: c.consoleNumber ?? null
-        }));
-      }
-
-      // Load consoles
-      const consolesData = safeGet(CONSOLES_KEY);
-      if (consolesData) {
-        consoles = JSON.parse(consolesData).map(c => ({
-          ...c,
-          id: c.id || generateId(),
-          number: c.number,
-          isOccupied: c.isOccupied ?? false,
-          currentCustomerId: c.currentCustomerId ?? null
-        }));
-      }
-
-      // Initialize if empty
-      if (consoles.length === 0) {
-        initializeConsoles();
-      }
-
-      // Ensure all consoles exist
-      syncConsoles();
-
-      notifyListeners();
-      return true;
-    } catch (e) {
-      console.error('Failed to load data:', e);
-      initializeDefaults();
-      return false;
-    }
-  }
-
-  // Initialize default consoles
+  // Initialize consoles from games data
   function initializeConsoles() {
     consoles = CONSOLE_NUMBERS.map(number => ({
       id: generateId(),
       number,
       isOccupied: false,
-      currentCustomerId: null
+      currentCustomerId: null,
+      gameId: null
     }));
-    saveConsoles();
+    notifyListeners();
   }
 
   // Sync consoles to ensure all numbers exist
@@ -122,50 +52,15 @@ const DataStore = (function() {
           id: generateId(),
           number,
           isOccupied: false,
-          currentCustomerId: null
+          currentCustomerId: null,
+          gameId: null
         });
       }
     });
 
     // Sort by number
     consoles.sort((a, b) => a.number - b.number);
-    saveConsoles();
-  }
-
-  // Initialize all defaults
-  function initializeDefaults() {
-    customers = [];
-    initializeConsoles();
     notifyListeners();
-  }
-
-  // Save customers to localStorage
-  function saveCustomers() {
-    try {
-      const data = customers.map(c => ({
-        ...c,
-        entryTime: c.entryTime instanceof Date ? c.entryTime.toISOString() : c.entryTime,
-        exitTime: c.exitTime instanceof Date ? c.exitTime.toISOString() : c.exitTime
-      }));
-      safeSet(CUSTOMERS_KEY, data);
-    } catch (e) {
-      console.error('Failed to save customers:', e);
-    }
-  }
-
-  // Save consoles to localStorage
-  function saveConsoles() {
-    try {
-      safeSet(CONSOLES_KEY, consoles);
-    } catch (e) {
-      console.error('Failed to save consoles:', e);
-    }
-  }
-
-  // Save all data
-  function saveAll() {
-    saveCustomers();
-    saveConsoles();
   }
 
   // Notify all listeners
@@ -182,23 +77,167 @@ const DataStore = (function() {
   // Get current state snapshot
   function getState() {
     return {
-      customers: [...customers],
+      customers: getActiveCustomers(),
       consoles: [...consoles],
-      stats: getStats()
+      stats: getStats(),
+      bookings: getAllBookings()
     };
   }
 
   // Subscribe to changes
   function subscribe(callback) {
     listeners.add(callback);
-    // Return unsubscribe function
     return () => listeners.delete(callback);
   }
 
   // ========================================
-  // CUSTOMER OPERATIONS
+  // API HELPERS
   // ========================================
+  async function apiGet(path) {
+    const response = await fetch(`${API_BASE}${path}`);
+    if (!response.ok) throw new Error(`API error: ${response.status}`);
+    return response.json();
+  }
 
+  async function apiPost(path, data) {
+    const response = await fetch(`${API_BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(`API error: ${response.status}`);
+    return response.json();
+  }
+
+  async function apiPut(path, data) {
+    const response = await fetch(`${API_BASE}${path}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(`API error: ${response.status}`);
+    return response.json();
+  }
+
+  // ========================================
+  // DATA LOADING
+  // ========================================
+  async function loadAllData() {
+    if (isLoading) return;
+    isLoading = true;
+
+    try {
+      // Load games from backend
+      games = await apiGet('/games');
+
+      // Load bookings for today
+      const today = new Date().toISOString().split('T')[0];
+      await loadBookingsForDate(today);
+
+      // Initialize consoles based on games
+      initializeConsolesFromGames();
+
+      notifyListeners();
+      return true;
+    } catch (e) {
+      console.error('Failed to load data:', e);
+      // Fallback to empty state
+      initializeConsoles();
+      return false;
+    } finally {
+      isLoading = false;
+    }
+  }
+
+  // Initialize consoles mapping from games
+  function initializeConsolesFromGames() {
+    consoles = [];
+    let consoleNum = 1;
+
+    games.forEach(game => {
+      for (let i = 0; i < game.slots; i++) {
+        if (consoleNum > DEFAULT_CONSOLES_COUNT) break;
+        consoles.push({
+          id: generateId(),
+          number: consoleNum,
+          isOccupied: false,
+          currentCustomerId: null,
+          gameId: game.id,
+          gameName: game.name,
+          gameCategory: game.category
+        });
+        consoleNum++;
+      }
+    });
+
+    // Fill remaining with empty consoles
+    while (consoleNum <= DEFAULT_CONSOLES_COUNT) {
+      consoles.push({
+        id: generateId(),
+        number: consoleNum,
+        isOccupied: false,
+        currentCustomerId: null,
+        gameId: null,
+        gameName: `Console ${consoleNum}`,
+        gameCategory: 'Available'
+      });
+      consoleNum++;
+    }
+
+    // Apply booking status to consoles
+    applyBookingStatusToConsoles();
+    syncConsoles();
+  }
+
+  // Load bookings for a specific date
+  async function loadBookingsForDate(date) {
+    bookings = {};
+    for (const game of games) {
+      try {
+        const gameBookings = await apiGet(`/bookings/${game.id}/${date}`);
+        if (gameBookings && Object.keys(gameBookings).length > 0) {
+          bookings[game.id] = gameBookings;
+        }
+      } catch (e) {
+        console.warn(`Failed to load bookings for ${game.id}:`, e);
+      }
+    }
+    applyBookingStatusToConsoles();
+    notifyListeners();
+  }
+
+  // Apply booking status to console objects
+  function applyBookingStatusToConsoles() {
+    // Reset all consoles
+    consoles.forEach(c => {
+      c.isOccupied = false;
+      c.currentCustomerId = null;
+      c.customerName = null;
+      c.customerPhone = null;
+      c.entryTime = null;
+    });
+
+    // Mark occupied consoles based on bookings
+    Object.entries(bookings).forEach(([gameId, gameBookings]) => {
+      Object.entries(gameBookings).forEach(([slotId, booking]) => {
+        // Find console for this game
+        const console = consoles.find(c => c.gameId === gameId && !c.isOccupied);
+        if (console && booking.booked) {
+          console.isOccupied = true;
+          console.currentCustomerId = booking.bookingId;
+          console.customerName = booking.customerName;
+          console.customerPhone = booking.customerPhone;
+          console.bookingId = booking.bookingId;
+          console.slotId = slotId;
+          console.entryTime = new Date(booking.bookedAt);
+        }
+      });
+    });
+  }
+
+  // ========================================
+  // CUSTOMER OPERATIONS (for walk-in customers)
+  // ========================================
   function addCustomer(name, phoneNumber, consoleNumber) {
     // Validate console available
     const console = consoles.find(c => c.number === consoleNumber);
@@ -213,31 +252,31 @@ const DataStore = (function() {
       phoneNumber: phoneNumber.trim(),
       entryTime: now,
       exitTime: null,
-      consoleNumber: consoleNumber
+      consoleNumber: consoleNumber,
+      gameId: console.gameId,
+      gameName: console.gameName,
+      isWalkIn: true // Mark as walk-in (not booked via website)
     };
 
-    customers.push(customer);
+    // Add to active customers (in-memory for walk-ins)
+    if (!this.activeCustomers) this.activeCustomers = [];
+    this.activeCustomers.push(customer);
 
     // Mark console as occupied
     console.isOccupied = true;
     console.currentCustomerId = customer.id;
+    console.customerName = customer.name;
+    console.customerPhone = customer.phoneNumber;
+    console.entryTime = now;
 
-    saveAll();
     notifyListeners();
-
     return customer;
   }
 
   function stopSession(customerId) {
-    const customerIndex = customers.findIndex(c => c.id === customerId);
-    if (customerIndex === -1) {
-      throw new Error('Customer not found');
-    }
-
-    const customer = customers[customerIndex];
-    if (customer.exitTime) {
-      throw new Error('Session already stopped');
-    }
+    const customer = this.activeCustomers?.find(c => c.id === customerId);
+    if (!customer) throw new Error('Customer not found');
+    if (customer.exitTime) throw new Error('Session already stopped');
 
     const now = new Date();
     customer.exitTime = now;
@@ -248,71 +287,35 @@ const DataStore = (function() {
       if (console) {
         console.isOccupied = false;
         console.currentCustomerId = null;
+        console.customerName = null;
+        console.customerPhone = null;
+        console.entryTime = null;
       }
     }
 
-    saveAll();
     notifyListeners();
-
     return customer;
   }
 
   function getCustomer(customerId) {
-    return customers.find(c => c.id === customerId) || null;
+    return this.activeCustomers?.find(c => c.id === customerId) || null;
   }
 
   function getActiveCustomers() {
-    return customers.filter(c => !c.exitTime).sort((a, b) => a.entryTime - b.entryTime);
+    return (this.activeCustomers || []).filter(c => !c.exitTime).sort((a, b) => a.entryTime - b.entryTime);
   }
 
   function getCompletedSessions() {
-    return customers.filter(c => c.exitTime).sort((a, b) => b.exitTime - a.exitTime);
+    return (this.activeCustomers || []).filter(c => c.exitTime).sort((a, b) => b.exitTime - a.entryTime);
   }
 
   function getAllCustomers() {
-    return [...customers].sort((a, b) => b.entryTime - a.entryTime);
-  }
-
-  function getCustomersByDateRange(startDate, endDate) {
-    const start = startDate instanceof Date ? startDate : new Date(startDate);
-    const end = endDate instanceof Date ? endDate : new Date(endDate);
-    end.setHours(23, 59, 59, 999);
-
-    return customers.filter(c => c.entryTime >= start && c.entryTime <= end)
-      .sort((a, b) => b.entryTime - a.entryTime);
-  }
-
-  function getTodayCustomers() {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-
-    return getCustomersByDateRange(today, tomorrow);
-  }
-
-  function getWeekCustomers() {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const weekAgo = new Date(today);
-    weekAgo.setDate(weekAgo.getDate() - 7);
-
-    return getCustomersByDateRange(weekAgo, today);
-  }
-
-  function getMonthCustomers() {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const monthAgo = new Date(today);
-    monthAgo.setMonth(monthAgo.getMonth() - 1);
-
-    return getCustomersByDateRange(monthAgo, today);
+    return [...(this.activeCustomers || [])].sort((a, b) => b.entryTime - a.entryTime);
   }
 
   // ========================================
   // CONSOLE OPERATIONS
   // ========================================
-
   function getConsoles() {
     return [...consoles].sort((a, b) => a.number - b.number);
   }
@@ -332,33 +335,50 @@ const DataStore = (function() {
   function getConsoleCustomer(consoleNumber) {
     const console = consoles.find(c => c.number === consoleNumber);
     if (!console || !console.currentCustomerId) return null;
-    return customers.find(c => c.id === console.currentCustomerId) || null;
+    return this.activeCustomers?.find(c => c.id === console.currentCustomerId) || null;
+  }
+
+  // ========================================
+  // BOOKING DATA ACCESS
+  // ========================================
+  function getAllBookings() {
+    return { ...bookings };
+  }
+
+  function getBookingsForGame(gameId) {
+    return bookings[gameId] || {};
   }
 
   // ========================================
   // STATISTICS
   // ========================================
-
   function getStats() {
     const active = getActiveCustomers();
     const completed = getCompletedSessions();
+    const bookedConsoles = consoles.filter(c => c.isOccupied).length;
+    const totalConsoles = consoles.length;
 
-    // Calculate total revenue (placeholder - could add pricing)
+    // Calculate revenue from completed sessions (walk-ins only for now)
     const totalDuration = completed.reduce((sum, c) => sum + getDuration(c), 0);
     const avgDuration = completed.length > 0 ? totalDuration / completed.length : 0;
 
+    // Get today's bookings from API
+    let totalBookedSlots = 0;
+    Object.values(bookings).forEach(gameBookings => {
+      totalBookedSlots += Object.values(gameBookings).filter(b => b.booked).length;
+    });
+
     return {
-      totalConsoles: consoles.length,
-      availableConsoles: consoles.filter(c => !c.isOccupied).length,
-      occupiedConsoles: consoles.filter(c => c.isOccupied).length,
+      totalConsoles,
+      availableConsoles: totalConsoles - bookedConsoles,
+      occupiedConsoles: bookedConsoles,
       activeSessions: active.length,
-      totalSessions: customers.length,
+      totalSessions: (this.activeCustomers || []).length,
       completedSessions: completed.length,
       totalPlayTime: totalDuration,
       averagePlayTime: avgDuration,
-      todaySessions: getTodayCustomers().length,
-      weekSessions: getWeekCustomers().length,
-      monthSessions: getMonthCustomers().length
+      todayBookings: totalBookedSlots,
+      walkInSessions: active.filter(c => c.isWalkIn).length
     };
   }
 
@@ -413,77 +433,35 @@ const DataStore = (function() {
   }
 
   // ========================================
-  // UTILITY
+  // REFRESH FUNCTIONS
   // ========================================
-
-  function clearAllData() {
-    if (confirm('This will delete ALL data. Are you sure?')) {
-      customers = [];
-      initializeConsoles();
-      saveAll();
-      notifyListeners();
-      return true;
-    }
-    return false;
+  async function refreshBookings(date) {
+    await loadBookingsForDate(date);
   }
 
-  function exportData() {
-    return {
-      customers: customers.map(c => ({
-        ...c,
-        entryTime: c.entryTime.toISOString(),
-        exitTime: c.exitTime ? c.exitTime.toISOString() : null
-      })),
-      consoles,
-      exportedAt: new Date().toISOString(),
-      version: '1.0'
-    };
+  async function refreshAll() {
+    await loadAllData();
   }
 
-  function importData(data) {
-    try {
-      if (data.customers) {
-        customers = data.customers.map(c => ({
-          ...c,
-          entryTime: new Date(c.entryTime),
-          exitTime: c.exitTime ? new Date(c.exitTime) : null
-        }));
-      }
-      if (data.consoles) {
-        consoles = data.consoles;
-      }
-      syncConsoles();
-      saveAll();
-      notifyListeners();
-      return true;
-    } catch (e) {
-      console.error('Import failed:', e);
-      return false;
-    }
-  }
-
-  // Initialize on load
-  loadData();
+  // Initialize
+  loadAllData();
 
   // Public API
   return {
     // Core
-    loadData,
+    loadAllData,
+    refreshAll,
+    refreshBookings,
     subscribe,
     getState,
-    saveAll,
 
-    // Customers
+    // Customers (walk-ins)
     addCustomer,
     stopSession,
     getCustomer,
     getActiveCustomers,
     getCompletedSessions,
     getAllCustomers,
-    getTodayCustomers,
-    getWeekCustomers,
-    getMonthCustomers,
-    getCustomersByDateRange,
 
     // Consoles
     getConsoles,
@@ -491,6 +469,10 @@ const DataStore = (function() {
     getAvailableConsoles,
     getOccupiedConsoles,
     getConsoleCustomer,
+
+    // Bookings
+    getAllBookings,
+    getBookingsForGame,
 
     // Stats & Formatters
     getStats,
@@ -500,10 +482,8 @@ const DataStore = (function() {
     formatTimeShort,
     formatDate,
 
-    // Utility
-    clearAllData,
-    exportData,
-    importData
+    // Games
+    getGames: () => [...games]
   };
 })();
 
