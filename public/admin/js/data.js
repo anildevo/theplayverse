@@ -16,6 +16,7 @@ const DataStore = (function() {
   let consoles = [];
   let listeners = new Set();
   let isLoading = false;
+  let activeCustomers = []; // Walk-in customers (not from SQLite bookings)
 
   // Default configuration - 10 consoles
   const DEFAULT_CONSOLES_COUNT = 10;
@@ -259,8 +260,8 @@ const DataStore = (function() {
     };
 
     // Add to active customers (in-memory for walk-ins)
-    if (!this.activeCustomers) this.activeCustomers = [];
-    this.activeCustomers.push(customer);
+    if (!activeCustomers) activeCustomers = [];
+    activeCustomers.push(customer);
 
     // Mark console as occupied
     console.isOccupied = true;
@@ -274,7 +275,7 @@ const DataStore = (function() {
   }
 
   function stopSession(customerId) {
-    const customer = this.activeCustomers?.find(c => c.id === customerId);
+    const customer = activeCustomers?.find(c => c.id === customerId);
     if (!customer) throw new Error('Customer not found');
     if (customer.exitTime) throw new Error('Session already stopped');
 
@@ -298,19 +299,19 @@ const DataStore = (function() {
   }
 
   function getCustomer(customerId) {
-    return this.activeCustomers?.find(c => c.id === customerId) || null;
+    return activeCustomers?.find(c => c.id === customerId) || null;
   }
 
   function getActiveCustomers() {
-    return (this.activeCustomers || []).filter(c => !c.exitTime).sort((a, b) => a.entryTime - b.entryTime);
+    return (activeCustomers || []).filter(c => !c.exitTime).sort((a, b) => a.entryTime - b.entryTime);
   }
 
   function getCompletedSessions() {
-    return (this.activeCustomers || []).filter(c => c.exitTime).sort((a, b) => b.exitTime - a.entryTime);
+    return (activeCustomers || []).filter(c => c.exitTime).sort((a, b) => b.exitTime - a.entryTime);
   }
 
   function getAllCustomers() {
-    return [...(this.activeCustomers || [])].sort((a, b) => b.entryTime - a.entryTime);
+    return [...(activeCustomers || [])].sort((a, b) => b.entryTime - a.entryTime);
   }
 
   // ========================================
@@ -335,7 +336,7 @@ const DataStore = (function() {
   function getConsoleCustomer(consoleNumber) {
     const console = consoles.find(c => c.number === consoleNumber);
     if (!console || !console.currentCustomerId) return null;
-    return this.activeCustomers?.find(c => c.id === console.currentCustomerId) || null;
+    return activeCustomers?.find(c => c.id === console.currentCustomerId) || null;
   }
 
   // ========================================
@@ -373,7 +374,7 @@ const DataStore = (function() {
       availableConsoles: totalConsoles - bookedConsoles,
       occupiedConsoles: bookedConsoles,
       activeSessions: active.length,
-      totalSessions: (this.activeCustomers || []).length,
+      totalSessions: (activeCustomers || []).length,
       completedSessions: completed.length,
       totalPlayTime: totalDuration,
       averagePlayTime: avgDuration,
