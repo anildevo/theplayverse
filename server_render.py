@@ -305,7 +305,7 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
         if path == "/api/games":
             self.send_json(self.get_all_games())
             return
-        if path.startswith("/api/games/") and len(path.split("/")) == 4:
+        if path.startswith("/api/games/") and len(path.split("/")) == 5:
             game = self.get_game(path.split("/")[-1])
             self.send_json(game) if game else self.send_error(404, "Game not found")
             return
@@ -338,7 +338,7 @@ class PlayverseHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"date": date, "games": self.get_all_games(), "bookings": all_bookings})
             return
         # Walk-in sessions API (admin only)
-        if path.startswith("/api/admin/walkins/") and len(path.split("/")) == 4:
+        if path.startswith("/api/admin/walkins/") and len(path.split("/")) == 5:
             if query.get("password", [""])[0] != ADMIN_PASSWORD:
                 self.send_error(401, "Unauthorized")
                 return
