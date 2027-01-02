@@ -447,8 +447,14 @@ const DataStore = (function() {
   loadAllData();
 
   // Public API
+  // Backward compatibility alias
+  function loadData() {
+    return loadAllData();
+  }
+
   return {
     // Core
+    loadData,
     loadAllData,
     refreshAll,
     refreshBookings,
